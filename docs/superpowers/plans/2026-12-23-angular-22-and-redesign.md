@@ -55,7 +55,7 @@
 1. **Fresh workspace, not `ng update` fifteen times.** Every step in between needs its own Node, TypeScript and RxJS version, and the result would still carry Bootstrap 3 and jQuery.
 2. **Angular 22 defaults stay on:** components update only through signals or events, and there is no `zone.js`. State that a template shows must be a signal.
 3. **No Bootstrap, jQuery, Fancybox or icon font.** The chosen mock brings its own small CSS. Icons are inline SVG.
-4. **Real addresses instead of `#`:** `/mk/`, `/en/`, `/update`, `/shalter`. Old bookmarks such as `/#/update` keep working.
+4. **Real addresses instead of `#`:** `/mk/`, `/en/`, `/update`, `/shalter`. Old addresses such as `/#/update` keep working. `https://intercoop.delovski.net/#/shalter` must never stop working: a screen in the office window has it open and shows it to customers.
 5. **The translations are part of the build,** so prerendered pages contain the text. No request for them at run time.
 6. **`currency.json`, its format and the PHP addresses do not change.** Old and new site can be exchanged at any moment.
 7. **No login page.** The password field on `/update` stays the only check, as the owner asked.
@@ -86,23 +86,25 @@ These were tried in a scratch project on Angular 22.3.4 and Node 24.19: prerende
 ## Global Constraints
 
 - **The logo is used as it is.** Header and footer show the whole `src/assets/img/logo2.png` with its white ground, only scaled in proportion. Never crop, redraw, recolour or retype it. Beside it in the header stands the lettering of today's site (`.logo-text`), unchanged.
-- **Content follows the live site.** Services, opening hours and currencies are the ones shown there. No MoneyGram, and no DKK, NOK, SEK, HRK or BGN.
+- **The base is `new-design` at commit `c8fe25b`.** The redesign changes how the site looks, not what it says. Everything that commit shows stays: today's rates with their date, the calculator, the print button, the note on amounts over 500 EUR, the services with the ten currencies, About us, the photos, the contact form, the address, the map as a link (decision 8), phone, email, Facebook, the opening hours, both languages and the credit to delovski.net. What it does not show stays out: MoneyGram, DKK, NOK, SEK, HRK and BGN.
+- **Today's rates are in the first screen,** beside or under the headline, with every currency visible without scrolling at 390, 768, 1024 and 1440 pixels. The owner chose this.
+- **The language switch is a flag,** as today: `mk.png` while the page is in English, `en.png` while it is in Macedonian, 44 by 44 pixels to tap, with a text label for screen readers.
 - Node: `^22.22.3 || ^24.15.0 || >=26` (Angular CLI 22). CI uses Node 24.
 - TypeScript stays at 6.0.x while the project is on Angular 22.
 - Never change, upload or overwrite the live `assets/currency.json`. The host owns it.
 - Never submit the form on the live `/update` as a test. It rewrites the live rates.
 - PHP files are uploaded by hand, before the site build. `update-password.php` is never committed.
 - Every text exists in both `mk.json` and `en.json`. Both files have the same keys.
-- Rates are shown with the digits the office uses today: four decimals in the editor and on `/shalter`, two in the calculator result.
+- Rates are shown with the digits the office uses today: four decimals in the public list, in the editor and on `/shalter`, two in the calculator result. The order is that of `currency.json`.
 - Office time is `Europe/Skopje`, whatever the visitor's clock says.
-- No claim that the office has not made, such as "best rates".
+- Texts may be shortened, but add no claim that `c8fe25b` does not make.
 - Budget: at most 110 kB of JavaScript over the network for the first page, and 300 kB for the page with its first photo.
 - Every task ends with `yarn lint`, `yarn test --no-watch` and `yarn build` passing, and one commit. Pushing needs the owner's yes.
 
 ## Review Focus
 
 - The rates file is missing, half-written, or starts with a byte order mark: the page keeps the last good list, or says that the rates could not be loaded. It never says "no rates today". (Task 2)
-- `/shalter` stays open for days: after midnight yesterday's list must not be shown as today's. (Tasks 2, 7)
+- `/shalter` stays open for days: after midnight yesterday's list must not be shown as today's, and the festive photos change at 13:00 and on their dates without a reload. (Tasks 2, 7)
 - A visitor types `1.000,50`, `1000,5` or `1000.5`: the calculator understands the amount or asks for it again. It never shows a wrong sum. (Task 4)
 - A visitor arrives from an old bookmark `/#/update`, `/#/shalter` or an old Google result `/`. (Task 3)
 - The connection drops while rates are being saved: typed rates stay in the fields and the page says that they are not saved. (Task 6)
@@ -115,7 +117,7 @@ This comes first and does not wait for the redesign. Follow `.github/DEPLOY.md`.
 
 - [ ] **Step 1:** Owner reviews the Macedonian texts added on this branch in `src/assets/i18n/mk.json`.
 - [ ] **Step 2:** Owner decides whether `HRK` and `BGN` leave `currency.json` on the host. The check in `deploy.yml` expects 34 currencies, so change that number with it.
-- [ ] **Step 3:** Commit this branch and open the pull request into `new-design`.
+- [ ] **Step 3:** Push this branch as `new-design-2027` and open the pull request into `new-design`.
 - [ ] **Step 4:** Upload the three PHP files and create the new password, **before** the site build. The new editor with the old PHP would save zeros.
 - [ ] **Step 5:** Run the workflow in `preview`, then in `deploy`, and do steps 7 to 9 of `DEPLOY.md`.
 
@@ -253,7 +255,7 @@ The old components stay in git history. Read them there (`git show HEAD~1:src/ap
   | `Weather` | request fails or answers 503 | nothing is rendered |
 
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Implement the functions and components, then `Home` after the chosen mock. The five states of `RatesService` each have their own text. Snow from 15 December to 14 January is ported as it is, and stays off under `prefers-reduced-motion`.
+- [ ] **Step 3:** Implement the functions and components, then `Home` after the chosen mock. Check it against the content list in Global Constraints. The five states of `RatesService` each have their own text. Snow from 15 December to 14 January is ported as it is, and stays off under `prefers-reduced-motion`.
 - [ ] **Step 4:** Create the photos from the originals in `src/assets/img/` as AVIF and WebP in 480, 800, 1400 and 2200 pixels, shown with `NgOptimizedImage`. The first photo has `priority`. Only photos the page shows go into `public/img/`. Credits for photos that are not Intercoop's own stay in the footer.
 - [ ] **Step 5:** Printing the public page shows the logo, the date, the rates, the address, the phone and the hours, as today.
 - [ ] **Step 6:** Run `yarn test --no-watch && yarn build`, then compare with the mock at 390, 768, 1024 and 1440 pixels. Expected: no sideways scrolling at 320 pixels.
@@ -304,9 +306,9 @@ The old components stay in git history. Read them there (`git show HEAD~1:src/ap
 - Create: `src/app/counter/counter.ts`, `counter.html`, `counter.scss`, `counter.spec.ts`
 - Modify: `src/app/app.routes.ts`
 
-- [ ] **Step 1: Write the failing tests:** the ticked rates are shown with four decimals. After midnight the yesterday list gives way to the "not published" text. A failed request leaves the rates on the screen.
+- [ ] **Step 1: Write the failing tests:** the ticked rates are shown with four decimals. After midnight the yesterday list gives way to the "not published" text. A failed request leaves the rates on the screen. From 15 December to 14 January the morning photo is shown until 12:59 and the afternoon photo from 13:00: test 12:59 and 13:00, 14 and 15 December, 14 and 15 January, each while the page stays open.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
-- [ ] **Step 3:** Port the view from `currency-shalter.component.html`. It fills a 1920 by 1080 screen without scrolling at up to 20 currencies.
+- [ ] **Step 3:** Port the view from `currency-shalter.component.html`. It fills a 1920 by 1080 screen without scrolling at up to 20 currencies. The festive backgrounds are `src/assets/img/festive-morning.jpg` and `festive-afternoon.jpg`, chosen by the owner and shown as in `currency-shalter.component.scss`, both loaded from the start. Outside those dates the background is the usual one.
 - [ ] **Step 4:** Ask for a photo of the real screen before changing its look. People read it from the street, so size and contrast come before style.
 - [ ] **Step 5:** Run the tests. Expected: PASS. Commit: `Port the counter display`
 
@@ -400,7 +402,7 @@ The old components stay in git history. Read them there (`git show HEAD~1:src/ap
 - [ ] **Step 5:** Copy the build into a test folder or subdomain on the host and run `e2e/server.spec.ts` against it, without the saving and mail tests. This is the first check on LiteSpeed.
 - [ ] **Step 6:** Update the documents. `CLAUDE.md` describes the new structure and commands. `live_diff.py` reads Angular 7 output, so change it to read the prerendered pages.
 - [ ] **Step 7:** Upload `limit.php`, `mailer.php` and `updateCurrency.php` by hand. Run the workflow in `preview`, read the list with the owner, then the owner runs `deploy`.
-- [ ] **Step 8:** Owner saves the rates of the day once, prints them, checks the counter screen and sends one message.
+- [ ] **Step 8:** Owner saves the rates of the day once, prints them, opens `/#/shalter` again on the screen in the window, checks it and sends one message.
 - [ ] **Step 9:** After a week without problems, delete the old `assets/js`, `assets/css`, `assets/fonts` and unused images on the host. The workflow never deletes anything.
 - [ ] **Step 10:** Commit: `Deploy the Angular 22 build`
 
