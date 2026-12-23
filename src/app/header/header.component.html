@@ -7,10 +7,10 @@
   <div class="container">
     <div id="navbar" class="navbar navbar-default">
       <div class="navbar-header">
-        <button id="toggleNav" type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+        <button id="toggleNav" type="button" aria-label="Menu" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
           <span class="glyphicon glyphicon-chevron-down blue"></span>
         </button>
-        <a class="navbar-brand" (click)="this.dataService.reloadPage('external')">
+        <a class="navbar-brand" href="./">
           <div class="logo-text">
             <span>Intercoop</span>
             <br>Exchange
@@ -53,11 +53,11 @@
           <!-- <li><a id="empty">&nbsp;</a></li> -->
           <li>
             <a *ngIf="this.lngBool" href="javascript:;" (click)="switchLanguage('mk')" title="change to Macedonian">
-              <img style="width: 34px; vertical-align:bottom" src="assets/img/mk.png">
+              <img style="width: 34px; vertical-align:bottom" src="assets/img/mk.png" alt="Македонски">
               <!-- language changer part-->
             </a>
             <a *ngIf="!this.lngBool" href="javascript:;" (click)="switchLanguage('en')" title="change to English">
-              <img style="width: 34px; vertical-align:bottom" src="assets/img/en.png">
+              <img style="width: 34px; vertical-align:bottom" src="assets/img/en.png" alt="English">
               <!-- language changer part-->
             </a>
           </li>

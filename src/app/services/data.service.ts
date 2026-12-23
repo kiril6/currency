@@ -1,43 +1,52 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, OnDestroy } from '@angular/core';
+import { EMPTY, Observable, Subscription, timer } from 'rxjs';
+import { catchError, exhaustMap, shareReplay } from 'rxjs/operators';
 
-import { throwError as observableThrowError, timer as observableTimer } from 'rxjs';
+import { IRate } from './convert';
 
-import { catchError, map} from 'rxjs/operators';
-import { Http, Response, Headers } from '@angular/http';
-import { Injectable } from '@angular/core';
-
-import { Subscription } from 'rxjs/Rx';
-import 'rxjs/Rx';
-import { Router } from '@angular/router';
-
-@Injectable()
-
-export class DataService {
-  public readFile = 'assets/currency.json?nocache=' + (new Date()).getTime();
-  public data: Array<any>;
-  public timer;
-  public sub: Subscription;
-
-    constructor(private router: Router, private http: Http) {
-        const headers = new Headers({ 'Content-Type': 'application/json' });
-        this.timer = observableTimer(2000, 5000);
-        this.sub = this.timer.subscribe(() =>
-        http.get('assets/currency.json?nocache=' + (new Date()).getTime(), { headers: headers }).pipe(
-            map(response => response.json()), catchError(this.errorHandler), )
-            .subscribe(data => this.data = data,
-            err => console.log(err + ' currency file not found'),
-            () => console.log('subscribing..')));
-    }
-    errorHandler(error: Response) {
-        console.error(error);
-        return observableThrowError(error || 'Server Error');
-    }
-
-    reloadPage(parameter) {
-        if (parameter === 'external') {
-            location.href = 'http://intercoop.delovski.net';
-        }  else if (parameter === 'local') {
-            location.reload();
-        }
-    }
+export interface IRateList {
+  datum: string;
+  values: IRate[];
 }
 
+@Injectable()
+export class DataService implements OnDestroy {
+  public data: IRateList;
+  public readonly list$: Observable<IRateList>;
+  private sub: Subscription;
+
+  constructor(http: HttpClient) {
+    this.list$ = timer(0, 5000).pipe(
+      exhaustMap(() => http.get<IRateList>('assets/currency.json?nocache=' + Date.now()).pipe(
+        catchError(error => {
+          console.error('currency.json was not loaded', error);
+          return EMPTY;
+        })
+      )),
+      shareReplay(1)
+    );
+    this.sub = this.list$.subscribe(data => this.data = data);
+  }
+
+  // The office's date, in the dd.MM.yyyy form that updateCurrency.php writes.
+  get today(): string {
+    return new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje' }).replace(/\//g, '.');
+  }
+
+  get isToday(): boolean {
+    return !!this.data && this.data.datum === this.today;
+  }
+
+  get isSunday(): boolean {
+    return new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje', weekday: 'short' }) === 'Sun';
+  }
+
+  reload() {
+    location.reload();
+  }
+
+  ngOnDestroy() {
+    this.sub.unsubscribe();
+  }
+}

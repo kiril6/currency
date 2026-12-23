@@ -1,40 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { DataService } from '../services/data.service';
-import { Http} from '@angular/http';
+
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
-export class HeaderComponent implements OnInit {
-
+export class HeaderComponent {
+  // true while the site is in English, so the flag offers Macedonian
   public lngBool: boolean;
-  public ip:any;
 
-  constructor(private translate: TranslateService, public dataService: DataService, private http: Http) {
+  constructor(private translate: TranslateService) {
     translate.setDefaultLang('en');
-
-    const cookie = this.getCookie("language");
-    if (!cookie) {
-      http.get('http://ip-api.com/json/' + this.getCookie('ip_address'))
-      .map(response => response.json())
-      .subscribe(
-        (response) => {
-            this.ip = response.country;
-            if(this.ip === 'North Macedonia') {
-                this.translate.use('mk');
-                this.lngBool= false;
-            }
-          }
-      );
-    }
+    const saved = /(?:^|; )language=(en|mk)/.exec(document.cookie);
+    this.useLanguage(saved ? saved[1] : /^mk\b/i.test(navigator.language) ? 'mk' : 'en');
   }
 
   switchLanguage(language: string) {
-    this.translate.use(language);
-    this.setCookie('language', language, 365);
-    this.lngBool = !this.lngBool;
+    this.useLanguage(language);
+    document.cookie = `language=${language};max-age=${365 * 24 * 60 * 60};path=/;SameSite=Lax`;
     this.closeToggle();
   }
 
@@ -44,42 +28,9 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  setCookie(cname, cvalue, exdays) {
-    var d = new Date();
-    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
-    var expires = "expires=" + d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
-  }
-
-  getCookie(cname) {
-    var name = cname + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for (var i = 0; i < ca.length; i++) {
-      var c = ca[i];
-      while (c.charAt(0) == ' ') {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) == 0) {
-        return c.substring(name.length, c.length);
-      }
-    }
-    return;
-  }
-
-  checkCookie() {
-    this.lngBool = true;
-    var cookie = this.getCookie("language");
-    if (cookie != "" && cookie == "en") {
-      this.translate.use('en');
-      this.lngBool = true;
-    } else if (cookie != "" && cookie == "mk") {
-      this.translate.use('mk');
-      this.lngBool = false;
-    }
-  }
-
-  ngOnInit() {
-    this.checkCookie();
+  private useLanguage(language: string) {
+    this.translate.use(language);
+    this.lngBool = language === 'en';
+    document.documentElement.lang = language;
   }
 }

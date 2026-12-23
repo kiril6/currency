@@ -1,26 +1,27 @@
 <div id="updateLayer" class="animated fadeIn back">
 
-  <div class="currencyPrint" *ngIf="this.same; else noCurrency">
+  <div class="currencyPrint" *ngIf="dataService.isToday; else noCurrency">
     <div class="animated fadeInDown">
-      <h3 class="title padding">
+      <h1 class="title padding">
         <div class="col-md-12">
           <b>
             <span class="titleFirm">{{"intercoop" | translate}} </span>{{"currency_title" | translate}}</b>
         </div>
 
         <div class="pull-right printer">
-          <span class="hvr-icon-float"><i (click)="this.calculator()" class="fa fa-calculator hvr-icon" aria-hidden="true"></i></span>&nbsp;
-          <span class="hvr-icon-float"><i (click)="this.print()" id="printBtn" class="fa fa-print hvr-icon" aria-hidden="true"></i></span>&nbsp;
+          <button type="button" class="hvr-icon-float" (click)="calculator()" [attr.aria-label]="'title_calculator' | translate"><i class="fa fa-calculator hvr-icon" aria-hidden="true"></i></button>&nbsp;
+          <button type="button" class="hvr-icon-float" (click)="print()" id="printBtn" [attr.aria-label]="'print' | translate"><i class="fa fa-print hvr-icon" aria-hidden="true"></i></button>&nbsp;
         </div>
-      </h3>
+      </h1>
       <div class="clearfix"></div>
       <h5 class="title animated flash">
-        <b class="date">&nbsp;{{this.dataService.data?.datum}}&nbsp;</b>
+        <b class="date">&nbsp;{{dataService.data?.datum}}&nbsp;</b>
       </h5>
+      <app-weather></app-weather>
     </div>
 
     <div class="animated fadeIn" style="min-height: 464.6px">
-      <table *ngIf="this.dataService.data" class="table table-responsive table-hover table-currency">
+      <table *ngIf="dataService.data" class="table table-responsive table-hover table-currency">
         <thead>
           <tr class="tableTitle">
             <th>{{"currency" | translate}}</th>
@@ -32,36 +33,21 @@
         </thead>
 
         <tbody>
-          <ng-container *ngIf="this.moreExpanded==false;">
-            <tr *ngFor="let item of this.dataService.data.values | slice:0:10">
-              <th *ngIf="item.checked == true" scope="row">{{item.currency}}</th>
-              <th *ngIf="item.checked == true">1</th>
-              <td *ngIf="item.checked == true">{{item.buy.toFixed(4)}}</td>
-              <td *ngIf="item.checked == true" class="noPrint">
-                <div class="{{item.flag}}"></div>
-              </td>
-              <td *ngIf="item.checked == true">{{item.sell.toFixed(4)}}</td>
+          <ng-container *ngFor="let item of dataService.data.values | slice:0:(moreExpanded ? undefined : 10); trackBy: byCurrency">
+              <tr *ngIf="item.checked">
+                <th scope="row">{{item.currency}}</th>
+                <th>1</th>
+                <td>{{item.buy.toFixed(4)}}</td>
+                <td class="noPrint">
+                  <div class="{{item.flag}}"></div>
+                </td>
+                <td>{{item.sell.toFixed(4)}}</td>
+              </tr>
+            </ng-container>
+            <tr class="noPrint" *ngIf="!moreExpanded">
+              <td colspan="4"></td>
+              <td><button type="button" class="btn-link read-more" (click)="seeMore()">{{"more" | translate}}</button></td>
             </tr>
-            <tr class="noPrint">
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td><a class="read-more" href="javascript:;" (click)="seeMore()">{{"more" | translate}}</a></td>
-            </tr>
-          </ng-container>
-
-          <ng-container *ngIf="this.moreExpanded==true;">
-            <tr *ngFor="let item of this.dataService.data.values">
-              <th *ngIf="item.checked == true" scope="row">{{item.currency}}</th>
-              <th *ngIf="item.checked == true">1</th>
-              <td *ngIf="item.checked == true">{{item.buy.toFixed(4)}}</td>
-              <td *ngIf="item.checked == true" class="noPrint">
-                <div class="{{item.flag}}"></div>
-              </td>
-              <td *ngIf="item.checked == true">{{item.sell.toFixed(4)}}</td>
-            </tr>
-          </ng-container>
         </tbody>
       </table>
     </div>
@@ -73,19 +59,27 @@
   </div>
 
   <ng-template #noCurrency>
-    <div class="no-currency">
-      <h4 *ngIf="!this.isSunday" class="title animated flash">{{"no_currency1" | translate}}</h4>
-      <h4 *ngIf="this.isSunday" class="title animated flash">{{"no_currencySunday1" | translate}}</h4>
-      <br>
-      <h4 *ngIf="!this.isSunday" class="title animated flash">{{"no_currency2" | translate}}.</h4>
-      <div *ngIf="!this.isSunday">
-        <br>
-        <button (click)="this.dataService.reloadPage('external')" type="button" class="btn btn-default btn-sm hvr-icon-grow">
-          <span class="fa fa-refresh hvr-icon"></span>
-        </button>
+    <div class="no-currency" role="status">
+      <div *ngIf="!dataService.data; else noList">
+        <span class="fa fa-refresh fa-spin fa-2x" aria-hidden="true"></span>
+        <h4 class="title">{{"loading" | translate}}</h4>
       </div>
-
-      <h4 *ngIf="this.isSunday" class="title animated flash">{{"no_currencySunday2" | translate}}</h4>
+      <ng-template #noList>
+        <ng-container *ngIf="dataService.isSunday; else notPublished">
+          <h4 class="title">{{"no_currencySunday1" | translate}}</h4>
+          <br>
+          <h4 class="title">{{"no_currencySunday2" | translate}}</h4>
+        </ng-container>
+        <ng-template #notPublished>
+          <h4 class="title">{{"no_currency1" | translate}}</h4>
+          <br>
+          <h4 class="title">{{"no_currency2" | translate}}</h4>
+          <br>
+          <button (click)="dataService.reload()" type="button" class="btn btn-default btn-sm hvr-icon-grow" [attr.aria-label]="'refresh' | translate">
+            <span class="fa fa-refresh hvr-icon"></span>
+          </button>
+        </ng-template>
+      </ng-template>
     </div>
   </ng-template>
 

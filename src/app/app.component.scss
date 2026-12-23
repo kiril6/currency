@@ -32,15 +32,6 @@ button.btn {
   }
 }
 
-.showB.infoPopUp {
-  .informDialog {
-    display: none!important;
-  }
-  .hide {
-    display: block!important;
-  }
-}
-
 //modal calculator
 .calculator {
   user-select: none;
@@ -64,30 +55,15 @@ button.btn {
     }
   }
   .modal-body {
-    height: 150px;
     padding-top: 3px!important;
   }
-  .hide {
-    display: none;
-  }
 
-  .informDialog {
-    display: block!important;  
-    .result {
-      color: black;
-    }
-  }
-  button.informDialog.btn-primary {
-    float:right;
+  .result {
+    color: black;
   }
 
   #amount, #currencyFrom, #currencyTo {
     margin: 4px 0 4px 0;
-    font-weight: bold;
-  }
-
-  #updateCalculator {
-    margin-bottom: 4px;
     font-weight: bold;
   }
 }

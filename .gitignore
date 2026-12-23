@@ -40,3 +40,9 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+# editor password hash, exists only on the host
+/src/assets/update-password.php
+
+# weather cache, written by weather.php on the host
+/src/assets/weather.json

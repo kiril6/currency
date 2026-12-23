@@ -1,59 +1,45 @@
-<div id="myModal" class="modal fade in" role="dialog">
+<div id="myModal" class="modal fade in noPrint" role="dialog" aria-labelledby="calculatorTitle">
   <div class="modal-dialog">
 
     <!-- Modal content-->
     <div class="modal-content">
       <div class="modal-header">
-        <button type="button" class="close" (click)="this.closeModal()">&times;</button>
-        <h5 class="modal-title hide">
-          <b>{{"alert_header" | translate}}</b>
-        </h5>
-        <h5 class="modal-title informDialog">
+        <button type="button" class="close" (click)="closeModal()" [attr.aria-label]="'close' | translate">&times;</button>
+        <h5 class="modal-title" id="calculatorTitle">
           <b>{{"title_calculator" | translate}}</b>
         </h5>
       </div>
       <div class="modal-body">
-        <p class="hide">{{"modal_body" | translate }}</p>
-
-        <form class="informDialog" id="form_calculator" #formCalculator="ngForm">
+        <form id="form_calculator">
           <div class="row">
-            <div class="col-xs-9 col-sm-9 col-md-9">
-              <input autofocus tabindex=1 (change)="this.fieldsChange()" [(ngModel)]="amount" type="number" required amount placeholder="{{'enter_amount' | translate}}"
-                autocomplete="off" maxlength="7" id="amount" name="amount" class="form-control input-sm" />
+            <div class="col-xs-9">
+              <input [(ngModel)]="amount" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" id="amount" name="amount"
+                placeholder="{{'enter_amount' | translate}}" [attr.aria-label]="'enter_amount' | translate" class="form-control input-sm" />
             </div>
-            <div class="col-xs-3 col-sm-3 col-md-3" style="padding-top: 4px; text-align: right">
-              <button (click)="refreshCalc()" type="button" class="btn btn-primary btn-sm hvr-icon-spin">
+            <div class="col-xs-3" style="padding-top: 4px; text-align: right">
+              <button (click)="refreshCalc()" type="button" class="btn btn-primary btn-sm hvr-icon-spin" [attr.aria-label]="'clear' | translate">
                 <span class="fa fa-refresh hvr-icon"></span>
               </button>
             </div>
           </div>
-          <!-- [(ngModel)]="amount"  #amount=ngModel -->
 
-          <select tabindex=2 (change)="this.fieldsChange()" [(ngModel)]="currencyFrom" required currencyFrom class="form-control input-sm"
-            id="currencyFrom" name="currencyFrom">
-            <option selected="selected">{{"from_currency" | translate}}</option>
-            <option [disabled]="this.currencyTo==='MKD'" value="MKD">MKD</option>
-            <option [disabled]="this.currencyTo===list.currency" *ngFor="let list of this.dataService.data?.values;">{{list.currency}}</option>
-
+          <select [(ngModel)]="currencyFrom" [attr.aria-label]="'from_currency' | translate" class="form-control input-sm" id="currencyFrom" name="currencyFrom">
+            <option value="" disabled>{{"from_currency" | translate}}</option>
+            <option [disabled]="currencyTo==='MKD'" value="MKD">MKD</option>
+            <option *ngFor="let rate of rates; trackBy: byCurrency" [disabled]="currencyTo===rate.currency" [value]="rate.currency">{{rate.currency}}</option>
           </select>
-          <select tabindex=3 (change)="this.fieldsChange()" [(ngModel)]="currencyTo" required currencyTo class="form-control input-sm"
-            id="currencyTo" name="currencyTo">
-            <option selected="selected">{{"into_currency" | translate}}</option>
-            <option [disabled]="this.currencyFrom==='MKD'" value="MKD">MKD</option>
-            <option [disabled]="this.currencyFrom===list.currency" *ngFor="let list of this.dataService.data?.values;">{{list.currency}}</option>
+          <select [(ngModel)]="currencyTo" [attr.aria-label]="'into_currency' | translate" class="form-control input-sm" id="currencyTo" name="currencyTo">
+            <option value="" disabled>{{"into_currency" | translate}}</option>
+            <option [disabled]="currencyFrom==='MKD'" value="MKD">MKD</option>
+            <option *ngFor="let rate of rates; trackBy: byCurrency" [disabled]="currencyFrom===rate.currency" [value]="rate.currency">{{rate.currency}}</option>
           </select>
-          <button tabindex=4 (click)="calculateCurrency()" [disabled]="!formCalculator.valid" type="submit" class="btn btn-info btn-block hvr-icon-back"
-            id="updateCalculator">
-            <span class="fa fa-calculator hvr-icon"></span>&nbsp;{{"calculate" | translate}}
-          </button>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-sm hide" (click)="this.reload()">{{"ok" | translate}}</button>
-        <button type="button" class="btn btn-primary btn-sm informDialog" (click)="this.closeModal()">{{"close" | translate}}</button>
-        <div class="pull-left informDialog">
+        <button type="button" class="btn btn-primary btn-sm" (click)="closeModal()">{{"close" | translate}}</button>
+        <div class="pull-left">
           &nbsp;
-          <b class="result">{{this.outputCalculation}}</b>
+          <b class="result" aria-live="polite">{{result}}</b>
         </div>
       </div>
     </div>

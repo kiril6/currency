@@ -1116,6 +1116,26 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   resize: none;
 }
+.field-error {
+  color: #b3261e;
+}
+.send-status {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  // Below 16px iPhones zoom the page when a field gets focus.
+  .form-control {
+    font-size: 16px!important;
+  }
+  #contact_form, #contact_form input, #contact_form textarea {
+    max-width: none;
+  }
+  #contact_form input, #contact_form .btn {
+    height: 44px;
+  }
+}
 @media only screen 
 and (min-device-width : 320px) 
 {
@@ -1257,4 +1277,20 @@ width: 50%;
   #services, #portfolio, #about-us, #footer, .printer, .noPrint {
     display:none!important;
    }
+
+  // The rate editor prints only its list.
+  body:has(app-update) {
+    #header {
+      display: none!important;
+    }
+    .currencyPrint {
+      height: auto;
+      margin: 0;
+      color: black;
+      font-size: 18px;
+    }
+    #main-slider .item {
+      padding: 0;
+    }
+  }
 }

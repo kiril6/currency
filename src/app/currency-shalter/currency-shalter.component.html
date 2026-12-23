@@ -1,22 +1,22 @@
 <div id="updateLayer" class="animated fadeIn back">
 
-  <div class="currencyPrint" *ngIf="this.same; else noCurrency" style="font-size: 140%">
+  <div class="currencyPrint" *ngIf="dataService.isToday; else noCurrency" style="font-size: 140%">
     <div class="animated fadeInDown">
-      <h3 class="title padding">
+      <h1 class="title padding">
         <div class="col-md-12">
           <b>
             <span class="titleFirm">{{"intercoop" | translate}} </span>{{"currency_title" | translate}}</b>
         </div>
-      </h3>
+      </h1>
       <div class="clearfix"></div>
       <h5 class="title animated flash">
-        <b class="date">&nbsp;{{this.dataService.data?.datum}}&nbsp;</b>
+        <b class="date">&nbsp;{{dataService.data?.datum}}&nbsp;</b>
       </h5>
     </div>
     <div class="holder-flex">
       <div class="flex-item"></div>
       <div class="animated fadeIn custom-width">
-        <table *ngIf="this.dataService.data" class="table table-responsive table-hover table-currency">
+        <table *ngIf="dataService.data" class="table table-responsive table-hover table-currency">
           <thead>
             <tr class="tableTitle">
               <th>{{"currency" | translate}}</th>
@@ -28,15 +28,17 @@
           </thead>
 
           <tbody>
-              <tr *ngFor="let item of this.dataService.data.values">
-                <th *ngIf="item.checked == true" scope="row">{{item.currency}}</th>
-                <th *ngIf="item.checked == true">1</th>
-                <td *ngIf="item.checked == true">{{item.buy.toFixed(4)}}</td>
-                <td *ngIf="item.checked == true" class="noPrint">
+            <ng-container *ngFor="let item of dataService.data.values; trackBy: byCurrency">
+              <tr *ngIf="item.checked">
+                <th scope="row">{{item.currency}}</th>
+                <th>1</th>
+                <td>{{item.buy.toFixed(4)}}</td>
+                <td class="noPrint">
                   <div class="{{item.flag}}"></div>
                 </td>
-                <td *ngIf="item.checked == true">{{item.sell.toFixed(4)}}</td>
+                <td>{{item.sell.toFixed(4)}}</td>
               </tr>
+            </ng-container>
           </tbody>
         </table>
       </div>
@@ -61,17 +63,26 @@
   </div>
 
   <ng-template #noCurrency>
-    <div class="no-currency">
-      <h4 *ngIf="!this.isSunday" class="title animated flash">{{"no_currency1" | translate}}</h4>
-      <h4 *ngIf="this.isSunday" class="title animated flash">{{"no_currencySunday1" | translate}}</h4>
-      <br>
-      <div *ngIf="!this.isSunday">
-        <br>
-        <button (click)="this.dataService.reloadPage('local')" type="button" class="btn btn-default btn-sm">
-          <span class="fa fa-refresh"></span>
-        </button>
+    <div class="no-currency" role="status">
+      <div *ngIf="!dataService.data; else noList">
+        <span class="fa fa-refresh fa-spin fa-2x" aria-hidden="true"></span>
+        <h4 class="title">{{"loading" | translate}}</h4>
       </div>
-      <h4 *ngIf="this.isSunday" class="title animated flash">{{"no_currencySunday2" | translate}}</h4>
+      <ng-template #noList>
+        <ng-container *ngIf="dataService.isSunday; else notPublished">
+          <h4 class="title">{{"no_currencySunday1" | translate}}</h4>
+          <br>
+          <h4 class="title">{{"no_currencySunday2" | translate}}</h4>
+        </ng-container>
+        <ng-template #notPublished>
+          <h4 class="title">{{"no_currency1" | translate}}</h4>
+          <br>
+          <br>
+          <button (click)="dataService.reload()" type="button" class="btn btn-default btn-sm hvr-icon-grow" [attr.aria-label]="'refresh' | translate">
+            <span class="fa fa-refresh hvr-icon"></span>
+          </button>
+        </ng-template>
+      </ng-template>
     </div>
   </ng-template>
 

@@ -1,47 +1,48 @@
-﻿<?php
+<?php
+// Sends the contact form to the office.
 
-header('Content-type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
-$errors = '';
-
-if(empty($errors))
+function respond($status, $result)
 {
-	$postdata = file_get_contents("php://input");
-	$request = json_decode($postdata);
-	$from_email = $request->email;
-	$message = $request->messageBox;
-	$from_name = $request->name;
+    http_response_code($status);
+    echo json_encode(['status' => $result]);
+    exit;
+}
 
-    // $to_email = $from_email;
-  	$to_email="intercoop.delovski@hotmail.com";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    respond(405, 'post-only');
+}
 
-	$contact = "<p><strong>Name:</strong> $from_name</p>
-							<p><strong>Email:</strong> $from_email</p>";
-	$content = "<p>$message</p>";
+$request = json_decode(file_get_contents('php://input'), true);
+$fields = [];
+foreach (['name', 'email', 'messageBox'] as $key) {
+    $fields[$key] = isset($request[$key]) && is_string($request[$key]) ? trim($request[$key]) : '';
+}
 
-	$website = 'intercoop';
-	$email_subject = "$website: New email $from_name sent";
+// Line breaks in the name or address could add mail headers.
+$name = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $fields['name']);
+// PHP's email filter accepts quoted addresses that contain line breaks, so spaces and control characters are refused too.
+$email = preg_match('/[\x00-\x20\x7F"]/', $fields['email']) ? false : filter_var($fields['email'], FILTER_VALIDATE_EMAIL);
+$message = $fields['messageBox'];
 
-	$email_body = '<html><body>';
-	$email_body .= "$contact $content";
-	$email_body .= '</body></html>';
+// Byte limits: a Cyrillic letter takes two bytes.
+if ($name === '' || !$email || $message === '' || strlen($name) > 200 || strlen($message) > 4000) {
+    respond(422, 'invalid');
+}
 
-	$headers .= "MIME-Version: 1.0\r\n";
-	$headers .= "Content-Type: text/html; charset=ISO-8859-1\r\n";
-	$headers .= "From: $from_email\n";
-	$headers .= "Reply-To: $from_email";
+// The site sends the mail, so From is the site. Replies go to the visitor.
+$sent = mail(
+    'intercoop.delovski@hotmail.com',
+    '=?UTF-8?B?' . base64_encode("intercoop: $name") . '?=',
+    "Name: $name\nEmail: $email\n\n$message\n",
+    implode("\r\n", [
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+        'From: website@intercoop.delovski.net',
+        "Reply-To: $email",
+    ])
+);
 
-	mail($to_email,$email_subject,$email_body,$headers);
-
-	$response_array['status'] = 'success';
-	$response_array['from'] = $from_email;
-	echo json_encode($response_array);
-	echo json_encode($from_email);
-	header($response_array);
-	return $from_email;
-} else {
-	$response_array['status'] = 'error';
-	echo json_encode($response_array);
- 	header('Location: http://intercoop.delovski.net');
-  }
-?>
+respond($sent ? 200 : 500, $sent ? 'sent' : 'not-sent');

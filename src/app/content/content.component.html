@@ -1,9 +1,9 @@
 <!-- snow  -->
-<!-- <div class="snowflakes" aria-hidden="true">
+<div class="snowflakes noPrint" aria-hidden="true" *ngIf="snow">
   <div *ngFor="let i of [0,1,2,3,4,5,6,7,8,9]" class="snowflake">
   ❅
   </div>
-</div> -->
+</div>
 <!-- end snow -->
 
 
@@ -62,7 +62,7 @@
       <div class="row">
         <div class="col-md-12 col-sm-12">
           <div class="center">
-            <img style="width: 60px" src="../../assets/img/logo2.png">
+            <img style="width: 60px" src="assets/img/logo2.png" alt="">
             <h4>{{"services1" | translate}}</h4>
             <p>{{"services2" | translate}}</p>
             <p></p>
@@ -98,7 +98,7 @@
       <!--/.center-->
       <div class="row">
         <div class="col-md-6 col-sm-6 col-xs-12 text-center list-services">
-          <a id="call" href="tel:+389023239522" class="btn btn-success btn-sm hvr-icon-grow-rotate">
+          <a id="call" href="tel:+38923239522" class="btn btn-success btn-sm hvr-icon-grow-rotate">
             <span class="fa fa-phone hvr-icon"></span>&nbsp;&nbsp;{{"call_us" | translate}}</a>
         </div>
         <div class="col-md-6 col-sm-6 col-xs-12 text-center list-services">
@@ -131,7 +131,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/1.jpg">
+                    <img alt="Intercoop exchange office in Skopje, street sign" class="img-responsive img-thumbnail " src="assets/img/slider/1.jpg">
                   </p>
                   <!-- <h3>Agnes Smith<small class="designation">CEO &amp; Founder</small></h3> -->
                 </div>
@@ -139,7 +139,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/2.jpg" alt="">
+                    <img alt="Менувачница Интеркооп, Скопје" class="img-responsive img-thumbnail " src="assets/img/slider/2.jpg">
                   </p>
                   <!-- <h3>Donald Ford<small class="designation">Senior Vice President</small></h3> -->
                 </div>
@@ -147,7 +147,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/3.jpg" alt="">
+                    <img alt="Entrance of the Intercoop exchange office" class="img-responsive img-thumbnail " src="assets/img/slider/3.jpg">
                   </p>
                   <!-- <h3>Karen Richardson<small class="designation">Assitant Vice President</small></h3> -->
                 </div>
@@ -159,7 +159,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/4.jpg" alt="">
+                    <img alt="Currency exchange office sign at night" class="img-responsive img-thumbnail " src="assets/img/slider/4.jpg">
                   </p>
                   <!-- <h3>David Robbins<small class="designation">Co-Founder</small></h3> -->
                 </div>
@@ -167,7 +167,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/5.jpg" alt="">
+                    <img alt="Intercoop sign with the currencies on offer" class="img-responsive img-thumbnail " src="assets/img/slider/5.jpg">
                   </p>
                   <!-- <h3>Philip Mejia<small class="designation">Marketing Manager</small></h3> -->
                 </div>
@@ -175,7 +175,7 @@
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="click to view" class="img-responsive img-thumbnail " src="assets/img/slider/6.jpg" alt="">
+                    <img alt="Intercoop exchange counter" class="img-responsive img-thumbnail " src="assets/img/slider/6.jpg">
                   </p>
                   <!-- <h3>Charles Erickson<small class="designation">Support Manager</small></h3> -->
                 </div>
@@ -205,55 +205,37 @@
     <div class="box last">
       <div class="row">
         <div class="col-md-4 col-sm-6 col-xs-12 noPrint">
-          <h1>&nbsp;&nbsp;{{"contact_form" | translate }}</h1>
+          <h2>{{"contact_form" | translate }}</h2>
           <div>
             <fieldset id="contact_form" class="contact-form">
               <div class="row">
                 <div class="col-sm-12 col-xs-12 col-md-12">
-                  <div id="result"></div>
-                  <form (submit)="sendEmail(message)" id="ajax-contact" #f="ngForm">
-                    <div width="100%" class="padding-left">
-
-                      <div class="form-group">
-                        <label for="name">{{"name" | translate }}</label>
-                        <input #name=ngModel required name maxlength="29" autocomplete="off" name="name" type="text"
-                          class="btn-wide form-control" id="name" [(ngModel)]="message.name" size="">
-                        <span *ngIf="!name.valid && name.touched">{{"fill_the_field" | translate}}</span>
-
-                      </div>
-                      <div class="form-group">
-                        <label for="email">{{"email" | translate }}</label>
-                        <input #email=ngModel required email maxlength="50" autocomplete="off" name="email" type="email"
-                          class="btn-wide form-control" id="email" [(ngModel)]="message.email" size="">
-                        <span *ngIf="!email.valid && email.touched">{{"fill_the_field" | translate}}</span>
-                      </div>
-
-                      <div class="form-group">
-                        <label for="messageBox">{{"message" | translate }}</label>
-                        <textarea #messageBox="ngModel" required messageBox maxlength="500" autocomplete="off" name="messageBox"
-                          class="btn-wide form-control" cols="" rows="5" [(ngModel)]="message.messageBox" id="messageBox"></textarea>
-                        <span *ngIf="!messageBox.valid && messageBox.touched">{{"fill_the_field" | translate}}</span>
-                      </div>
-                      <br>
-                      <div class="row">
-                        <div class="col-md-1">
-                          <button *ngIf="this.success==null" [disabled]="!f.valid" type="submit" class="btn hvr-icon-rotate" [ngClass]="{'btn-primary' : this.success==null}"
-                            id="send">
-                            <span class="glyphicon glyphicon-send hvr-icon"></span>&nbsp;{{"send" | translate}}
-                          </button>
-                          <button *ngIf="this.success==true" [disabled]="this.success==true" type="submit" class="btn"
-                            [ngClass]="{'btn-success' : this.success==true}" id="send">
-                            <span class="fa fa-check-circle-o"></span>&nbsp;{{"sendY" | translate}}
-                          </button>
-                          <button *ngIf="this.success==false" [disabled]="this.success==false" type="submit" class="btn"
-                            [ngClass]="{'btn-danger' : this.success==false}" id="send">
-                            <span class="fa fa-exclamation-triangle"></span>&nbsp;{{"sendN" | translate}}
-                          </button>
-                        </div>
-
-                      </div>
-
+                  <form (ngSubmit)="sendEmail(f)" id="ajax-contact" #f="ngForm">
+                    <div class="form-group">
+                      <label for="name">{{"name" | translate }}</label>
+                      <input #name="ngModel" required pattern="\s*\S.*" maxlength="50" autocomplete="name" name="name" type="text"
+                        class="form-control" id="name" [(ngModel)]="message.name">
+                      <span class="field-error" *ngIf="name.invalid && name.touched">{{"fill_the_field" | translate}}</span>
                     </div>
+                    <div class="form-group">
+                      <label for="email">{{"email" | translate }}</label>
+                      <input #email="ngModel" required email pattern="[^@\s]+@[^@\s]+\.[^@\s]+" maxlength="100" autocomplete="email" name="email" type="email"
+                        class="form-control" id="email" [(ngModel)]="message.email">
+                      <span class="field-error" *ngIf="email.invalid && email.touched">{{"email_invalid" | translate}}</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="messageBox">{{"message" | translate }}</label>
+                      <textarea #messageBox="ngModel" required pattern="\s*\S[\s\S]*" maxlength="1000" name="messageBox"
+                        class="form-control" rows="5" [(ngModel)]="message.messageBox" id="messageBox"></textarea>
+                      <span class="field-error" *ngIf="messageBox.invalid && messageBox.touched">{{"fill_the_field" | translate}}</span>
+                    </div>
+                    <button [disabled]="f.invalid || status==='sending'" type="submit" class="btn btn-primary hvr-icon-rotate" id="send">
+                      <span class="glyphicon glyphicon-send hvr-icon" aria-hidden="true"></span>&nbsp;{{"send" | translate}}
+                    </button>
+                    <p class="send-status" role="status">
+                      <span *ngIf="status==='sent'"><i class="fa fa-check-circle-o" aria-hidden="true"></i>&nbsp;{{"sendY" | translate}}</span>
+                      <span *ngIf="status==='failed'" class="field-error">{{"modal_body" | translate}}</span>
+                    </p>
                   </form>
                 </div>
               </div>
@@ -263,14 +245,14 @@
         </div>
         <!--/.col-sm-5-->
         <div class="col-md-4 col-sm-6 col-xs-12 moveUP">
-          <h1 class="noPrint">{{"location_title" | translate}}</h1>
+          <h2 class="noPrint">{{"location_title" | translate}}</h2>
           <span>{{"address_title" | translate}}</span>
           <br> {{"address" | translate}}
           <br>
           <br>
 
           <div class="noPrint">
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2965.219248296016!2d21.42829931521855!3d41.995569979213144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0000000000000000%3A0xdbaddbf99023fcb5!2sIntercoop+-+Currency+Exchange+Office!5e0!3m2!1sen!2sus!4v1465155940175"
+            <iframe [title]="'location_title' | translate" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2965.219248296016!2d21.42829931521855!3d41.995569979213144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0000000000000000%3A0xdbaddbf99023fcb5!2sIntercoop+-+Currency+Exchange+Office!5e0!3m2!1sen!2sus!4v1465155940175"
               width="90%" height="250" frameborder="0" style="border:0" allowfullscreen="no"></iframe>
             <br>
             <br>
@@ -283,9 +265,9 @@
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <div class="noPrint">
-            <h1>{{"find_us" | translate}}</h1>
+            <h2>{{"find_us" | translate}}</h2>
             <p class="social">
-              <a href="https://www.facebook.com/IntercoopExchangeOffice/" title="" class="facebook hvr-icon-grow">
+              <a href="https://www.facebook.com/IntercoopExchangeOffice/" title="Facebook" class="facebook hvr-icon-grow">
                 <i class="fa fa-facebook hvr-icon"></i>
               </a>
               <!-- <a href="https://plus.google.com/116118647434016492795/" title="" class="gplus hvr-icon-grow">
@@ -297,7 +279,7 @@
           <div class="moveUP2">
             <span>{{"contact" | translate}}</span>
             <br>
-            <a href="tel:00389023239522" class="noPrint hvr-icon-forward">
+            <a href="tel:+38923239522" class="noPrint hvr-icon-forward">
               <span>{{"tel" | translate}} </span>
               <i class="fa fa-phone hvr-icon" aria-hidden="true"></i>
             </a>

@@ -2,65 +2,84 @@
     background-color: rgba(13, 9, 62, 0.9) !important;
 }
 
-.date-field {
-    width: 90px;
-    margin: 0 auto;
+.currencyPrint {
+    padding: 0 10px 20px;
 }
 
-#ajax-update {
-    input {
+.tools {
+    margin: 10px 0 15px;
+}
+
+.table-currency {
+    max-width: 500px;
+    margin: 0 auto;
+    th:first-child {
+        width: 4em;
+    }
+    th:last-child, td:last-child {
+        width: 52px;
+    }
+    input[type='checkbox'] {
+        width: 24px;
+        height: 24px;
+        margin: 3px auto;
+        cursor: pointer;
+    }
+    input[type='text'] {
         text-align: right;
         font-weight: bold;
         color: black;
+        &:focus {
+            background-color: yellow;
+        }
+        &:disabled {
+            opacity: .5;
+        }
+        &.ng-invalid.ng-touched {
+            background: #ffd6d6;
+        }
     }
-    span.glyphicon {
-        font-size: 12px;
+    .wrong input[type='text'] {
+        background: #ffd6d6;
     }
-    ::-webkit-input-placeholder {
-        text-align: right;
-    }
-    input:-moz-placeholder {
-        text-align: right;
-    }
-    #passwordInput {
+}
+
+.save {
+    display: flex;
+    max-width: 500px;
+    margin: 20px auto 0;
+    input {
+        flex: 1;
+        min-width: 0;
+        margin: 0 8px;
         text-align: center;
     }
 }
 
-@keyframes fadeDisabled {
-    from {
-        background: rgba(255, 255, 255, 1);
-    }
-    to {
-        background: repeating-linear-gradient( -55deg, rgb(94, 94, 94), rgb(96, 96, 96) 10px, rgb(98, 98, 98) 10px, rgb(100, 100, 100) 20px);
-    }
+.message {
+    min-height: 20px;
+    margin-top: 12px;
 }
 
-input[type="password"] {
-    &.ng-invalid.ng-touched {
-        background: #af4848 !important;
+@media (max-width: 767px) {
+    .table-currency input[type='text'], .save .btn, .save input {
+        height: 44px;
+        font-size: 16px;
     }
 }
 
-input:disabled,
-textarea:disabled,
-input:read-only,
-textarea:read-only {
-    animation-name: fadeDisabled;
-    animation-duration: 1s;
-    animation-fill-mode: forwards;
-}
-
-input[type='checkbox'] {
-    cursor: pointer;
-    &:checked {
-        background: green;
+// On paper: title, date and the visible rates, nothing else.
+@media print {
+    .table-currency th, .table-currency td {
+        padding: 3px 8px;
     }
-}
-
-input:focus { 
-    background-color: yellow;
-}
-button:focus {
-    font-weight: bold;
+    .table-currency input[type='text'] {
+        height: auto;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: none !important;
+        font-size: inherit;
+        text-align: center;
+    }
 }

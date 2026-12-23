@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /assets/updateCurrency.php
+Disallow: /assets/mailer.php
+
+Sitemap: https://intercoop.delovski.net/sitemap.xml

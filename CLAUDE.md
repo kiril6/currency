@@ -14,29 +14,31 @@ yarn start            # dev server on http://localhost:4600
 yarn build            # output in dist/
 yarn prod             # production build (AOT, no output hashing)
 yarn lint             # tslint
-yarn test             # Karma in Chrome, watch mode
-yarn test --watch=false
-yarn e2e              # Protractor
 ```
 
-- There are no `*.spec.ts` unit tests yet; `src/test.ts` picks up any that are added. To run a single one, use `fit` / `fdescribe`.
-- The toolchain is old (Angular 7, webpack 4). On Node 17+ the build may need Node 10/12 or `NODE_OPTIONS=--openssl-legacy-provider` (not verified here).
+- `yarn test` and `yarn e2e` do not work: Karma, Jasmine and a usable Protractor setup are missing. `services/convert.spec.ts` is written so that Vitest can run it after the upgrade.
+- The toolchain is old (Angular 7, webpack 4). It builds on Node 14 (CI) and on Node 22 with `NODE_OPTIONS=--openssl-legacy-provider`. Node 24 fails with `No such module: http_parser`.
 - The dev server does not execute PHP, so saving rates and sending the contact form do not work locally.
 
 ## Architecture
 
-**Data flow.** `src/assets/currency.json` is the database: `{ datum: "dd.MM.yyyy", values: [...] }`. `services/data.service.ts` polls it (first after 2 s, then every 5 s) into `dataService.data`. `src/assets/updateCurrency.php` rewrites the whole file from the editor's POST and stamps `datum` with today's date.
+**Data flow.** `src/assets/currency.json` is the database: `{ datum: "dd.MM.yyyy", values: [{ currency, buy, sell, flag, checked }] }`. `services/data.service.ts` polls it (at once, then every 5 s) as `list$`, and keeps the last list in `data`. Views show a loading text until the first list arrives, so "no rates today" appears only when that is true.
 
 - `DataService` is provided on `AppComponent`, so all components share one instance.
-- `data` is undefined until the first poll. Components wait with fixed `setTimeout`s (3000 ms in the list views, 3300 ms in the editor) rather than subscribing.
-- The calculator unsubscribes the poll when its inputs change.
+- `services/convert.ts` holds the calculator formula: buy rate of the source divided by sell rate of the target, MKD = 1.
 
-**Currency order is a contract.** The 34 currencies are addressed by array index. Adding, removing or reordering one means changing all of: `currency.json`, `updateCurrency.php`, `ICurrencies` in `content/app.service.ts`, the three name arrays and the index assignments in `update.component.ts`, the update template, and the hard-coded `34` loop in `app.component.ts`.
+**Saving rates.** `/update` posts `{ password, values }` to `src/assets/updateCurrency.php`. The script checks the password against a hash in `update-password.php` (host only, gitignored), validates every rate and stamps `datum`. There is no login page: the password field in the form is the only check. See `.github/DEPLOY.md` before deploying PHP changes.
+
+**`currency.json` decides which currencies exist,** their order and their flags. To add or remove one, change that file on the host; the editor, the lists and the calculator follow it.
 
 **Routing and layout.** Hash routing with `/update` (editor) and `/shalter` (counter display). Views are not rendered by the router outlet: `ContentComponent` watches router URLs and toggles `<app-currency-list>`, `<app-update>` or `<app-currency-shalter>` with `*ngIf`, hiding the marketing sections on the two special routes.
 
-**Modal.** The single modal `#myModal` lives in `app.component.html` (calculator and error popup). Other components open it by adding CSS classes through `document.getElementById`.
+**Modal.** The single modal `#myModal` lives in `app.component.html` (the calculator). Other components open it by adding CSS classes through `document.getElementById`.
 
-**Language.** Strings are in `src/assets/i18n/{en,mk}.json`; add keys to both. `HeaderComponent` picks the language from the `language` cookie, otherwise by IP geolocation.
+**Language.** Strings are in `src/assets/i18n/{en,mk}.json`; add keys to both. `HeaderComponent` picks the language from the `language` cookie, otherwise from the browser language.
+
+**Weather.** `src/assets/weather.php` reads the current weather in Skopje from MET Norway, caches it for 30 minutes in `assets/weather.json` (host only) and serves it to `<app-weather>` under the rate date. On any error the line stays hidden. The credit in the footer is required by their licence.
+
+**Seasonal snow.** `ContentComponent` shows it from 15 December to 14 January.
 
 **Unused code.** `src/app/backend/` (a reservation-system `DataService` and PHP login scripts) is not imported by the app. Do not confuse it with `services/data.service.ts`.

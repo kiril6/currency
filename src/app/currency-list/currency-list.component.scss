@@ -393,17 +393,17 @@ $star-size: ($flag-height/13)*2.45/3.7;
         animation-delay: 4s;
     }
     &.fadeIn {
-        -webkit-animation-delay: 2s;
-        animation-delay: 2s;
         -webkit-animation-duration: 1s;
         animation-duration: 1s;
     }
     &.fadeInDown {
         color: gray;
-        -webkit-animation-delay: 2.5s;
-        animation-delay: 2.5s;
         opacity: 1 !important;
     }
+}
+
+h1.title {
+    font-size: 24px !important;
 }
 
 .title {
@@ -422,8 +422,6 @@ $star-size: ($flag-height/13)*2.45/3.7;
 }
 
 .animated.back {
-    -webkit-animation-delay: 4.5s;
-    animation-delay: 4.5;
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 5px;
     color: whitesmoke;
@@ -446,6 +444,16 @@ $star-size: ($flag-height/13)*2.45/3.7;
             text-align: left;
         }
     }
+}
+
+.printer button, .read-more {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.read-more {
+    color: white;
 }
 
 .printer i {

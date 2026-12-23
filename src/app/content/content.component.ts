@@ -1,54 +1,47 @@
 import { Component, OnInit } from '@angular/core';
-import { AppService, IMessage, ICurrencies } from './app.service';
-import { Router, NavigationStart } from '@angular/router';
+import { NgForm } from '@angular/forms';
+import { NavigationStart, Router } from '@angular/router';
+
+import { AppService, IMessage } from './app.service';
+
 @Component({
   selector: 'app-content',
   templateUrl: './content.component.html',
   styleUrls: ['./content.component.scss']
 })
-export class ContentComponent {
-  public success: boolean;
-  public modalElement;
+export class ContentComponent implements OnInit {
+  public status: 'sending' | 'sent' | 'failed';
   public editLink = false;
   public shalterLink = false;
+  public readonly snow = this.isFestive(new Date());
 
   message: IMessage = {};
 
   constructor(private appService: AppService, private router: Router) { }
 
+  // 15 December to 14 January
+  private isFestive(date: Date): boolean {
+    return (date.getMonth() === 11 && date.getDate() >= 15) || (date.getMonth() === 0 && date.getDate() <= 14);
+  }
+
   private subscribeRouterChanges() {
     this.router.events.subscribe((val: NavigationStart) => {
       if (val.url) {
-        if (val.url.includes('update')) {
-          this.editLink = true;
-        } else {
-          this.editLink = false;
-        }
-        if (val.url.includes('shalter')) {
-          this.shalterLink = true;
-        } else {
-          this.shalterLink = false;
-        }
+        this.editLink = val.url.includes('update');
+        this.shalterLink = val.url.includes('shalter');
       }
     });
   }
 
-  sendEmail(message: IMessage) {
-    this.appService.sendEmail(message).subscribe(res => {
-      this.success = true;
-      // alert('The form has been sent!');
-      // console.log('AppComponent Success', res);
-    }, error => {
-      this.success = false;
-      // alert('The form was not sent!\n Please refresh and try again.');
-      this.modalElement = document.getElementById('myModal');
-      this.modalElement.className += ' showB infoPopUp';
-      // console.log('AppComponent Error', error);
-    });
+  sendEmail(form: NgForm) {
+    this.status = 'sending';
+    this.appService.sendEmail(this.message).subscribe(() => {
+      this.status = 'sent';
+      form.resetForm();
+    }, () => this.status = 'failed');
   }
 
   ngOnInit() {
     this.subscribeRouterChanges();
   }
-
 }

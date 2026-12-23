@@ -1,6 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { HttpModule } from '@angular/http';
 import { FormsModule } from '@angular/forms';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
@@ -9,6 +8,7 @@ import { ContentComponent } from './content/content.component';
 import { CurrencyListComponent } from './currency-list/currency-list.component';
 import { CurrencyShalterComponent } from './currency-shalter/currency-shalter.component';
 import { UpdateComponent } from './update/update.component';
+import { WeatherComponent } from './weather/weather.component';
 import { AppService } from './content/app.service';
 import { AppRoutingModule } from './app-routing.module';
 // import { RouterModule } from '@angular/router';
@@ -30,9 +30,10 @@ export function HttpLoaderFactory(http: HttpClient) {
     CurrencyListComponent,
     CurrencyShalterComponent,
     UpdateComponent,
+    WeatherComponent,
   ],
   imports: [
-    BrowserModule, HttpModule, HttpClientModule, FormsModule, AppRoutingModule,
+    BrowserModule, HttpClientModule, FormsModule, AppRoutingModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
