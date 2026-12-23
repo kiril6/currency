@@ -340,6 +340,9 @@ textarea {
 
 // Screen only: the printed sheet keeps the plain order and no cards.
 @media screen {
+    // Tinted, so the section stands apart from the white ones above it.
+    #contact .box { background: #e3eaf4; }
+
     #contact .box > .row {
         display: flex;
         flex-wrap: wrap;
@@ -369,24 +372,32 @@ textarea {
         border: 1px solid #e1e6ee;
         border-top: 4px solid var(--orange);
         border-radius: 8px;
-        background: #f5f7fa;
+        background: #fff;
+        box-shadow: 0 6px 20px rgba(18, 41, 77, .1);
         color: var(--ink);
     }
-    .form-card { background: #fff; }
+    .info-card {
+        border-color: var(--navy);
+        border-top-color: var(--orange);
+        background: var(--navy);
+        color: #fff;
+    }
+    #contact .info-card h3 { color: #fff; }
+    #contact .info-card h3 .fa { color: var(--sky); }
     .info-card a:not(.facebook) {
         display: inline-block;
         padding: 3px 0;
-        color: var(--ink);
+        color: #fff;
         overflow-wrap: anywhere;
-        &:hover { color: var(--blue); }
+        &:hover { color: var(--sky); }
     }
     .hours li {
         padding: 6px 10px;
         border-radius: 4px;
     }
     .hours li.today {
-        background: var(--navy);
-        color: #fff;
+        background: #fff;
+        color: var(--navy);
         font-weight: bold;
     }
 }
