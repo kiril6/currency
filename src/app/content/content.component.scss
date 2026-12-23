@@ -229,12 +229,25 @@
     }
 }
 
+// The picture flags have no width of their own.
+.currencies li > span {
+    display: inline-block;
+    width: 30px;
+    height: 20px;
+}
+
 .photos img {
     margin: 10px auto 0;
     border-radius: 5px;
 }
 
 h2 .fa { color: #52b6ec; }
+
+// Its own line, not beside the heading.
+.address-title {
+    display: block;
+    & + br { display: none; }
+}
 
 .website {
     position: absolute;
