@@ -35,7 +35,7 @@ yarn test             # Vitest
 
 **Language.** Strings are in `src/assets/i18n/{en,mk}.json`; add keys to both. The two files are built into the bundle. `HeaderComponent` picks the language from the `language` cookie, otherwise from the browser language.
 
-**Weather.** `src/assets/weather.php` reads the current weather in Skopje from MET Norway, caches it for 30 minutes in `assets/weather.json` (host only) and serves it to `<app-weather>` under the rate date. On any error the line stays hidden. The owner wants no MET Norway credit anywhere on the site, although their licence asks for one.
+**Weather.** `src/assets/weather.php` reads the current weather in Skopje from MET Norway, caches it for 30 minutes in `assets/weather.json` (host only) and serves it to `<app-weather>` under the rate date. On any error the line stays hidden. The MET Norway credit is a visually hidden (`sr-only`) span on that line: the owner wants no visible credit.
 
 **Festive period.** From 15 December to 14 January `ContentComponent` shows the snow, and `/shalter` gets a festive background: `img/festive-morning.jpg` until 13:00, `img/festive-afternoon.jpg` after it (Unsplash photos `7VOyZ0-iO0o` and `3UQybRpwpso`, free licence without credit). The page switches by itself, by the clock of the computer that shows it.
 
