@@ -34,6 +34,11 @@ export class ContentComponent {
   });
   protected readonly afternoon = computed(() => this.now().getHours() >= 13);
 
+  protected readonly days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  // The office's weekday, Monday first, to mark today's hours.
+  protected readonly weekday = computed(() => this.days.findIndex(day => day.startsWith(
+    this.now().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje', weekday: 'short' }).toLowerCase())));
+
   protected readonly status = signal<'sending' | 'sent' | 'failed' | 'too-many' | null>(null);
   protected readonly slide = signal(0);
   protected readonly snowflakes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];

@@ -112,12 +112,6 @@ body {
   margin-bottom: 100px;
 }
 #contact_form {
-  max-width: 400px;
-  padding: 24px 20px 14px;
-  border-top: 4px solid var(--orange);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   color: #444;
   .form-group {
     margin-bottom: 16px;
@@ -182,9 +176,6 @@ body {
   .form-control {
     font-size: 16px!important;
   }
-  #contact_form {
-    max-width: none;
-  }
 }
 @media only screen 
 and (min-device-width : 320px) 
@@ -222,29 +213,6 @@ and (min-device-width : 320px)
 }
 img-thumbnail {
 width: 50%;
-}
-
-#contact .box {
-  background-color: var(--navy);
-  color: var(--muted-on-dark);
-}
-
-#contact .box h1,
-#contact .box h2,
-#contact .box h3 {
-  color: #fff;
-}
-
-#contact .box a {
-  color: var(--muted-on-dark);
-}
-
-#contact .box a:hover {
-  color: var(--sky);
-}
-
-#contact .box a.btn {
-  color: #fff;
 }
 
 .box.last {
