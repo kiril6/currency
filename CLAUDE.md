@@ -31,7 +31,7 @@ yarn lint             # tslint
 
 **`currency.json` decides which currencies exist,** their order and their flags. To add or remove one, change that file on the host; the editor, the lists and the calculator follow it.
 
-**Routing and layout.** Hash routing with `/update` (editor) and `/shalter` (counter display). Views are not rendered by the router outlet: `ContentComponent` watches router URLs and toggles `<app-currency-list>`, `<app-update>` or `<app-currency-shalter>` with `*ngIf`, hiding the marketing sections on the two special routes.
+**Routing and layout.** Hash routing with `/update` (editor) and `/shalter` (counter display). A screen in the office window shows `/#/shalter` to customers, so that address must keep working. Views are not rendered by the router outlet: `ContentComponent` watches router URLs and toggles `<app-currency-list>`, `<app-update>` or `<app-currency-shalter>` with `*ngIf`, hiding the marketing sections on the two special routes.
 
 **Modal.** The single modal `#myModal` lives in `app.component.html` (the calculator). Other components open it by adding CSS classes through `document.getElementById`.
 
@@ -39,6 +39,6 @@ yarn lint             # tslint
 
 **Weather.** `src/assets/weather.php` reads the current weather in Skopje from MET Norway, caches it for 30 minutes in `assets/weather.json` (host only) and serves it to `<app-weather>` under the rate date. On any error the line stays hidden. The credit in the footer is required by their licence.
 
-**Seasonal snow.** `ContentComponent` shows it from 15 December to 14 January.
+**Festive period.** From 15 December to 14 January `ContentComponent` shows the snow, and `/shalter` gets a festive background: `img/festive-morning.jpg` until 13:00, `img/festive-afternoon.jpg` after it (Unsplash photos `7VOyZ0-iO0o` and `3UQybRpwpso`, free licence without credit). The page switches by itself, by the clock of the computer that shows it.
 
 **Unused code.** `src/app/backend/` (a reservation-system `DataService` and PHP login scripts) is not imported by the app. Do not confuse it with `services/data.service.ts`.

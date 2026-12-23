@@ -1,3 +1,6 @@
+$festive-morning: url("../../assets/img/festive-morning.jpg");
+$festive-afternoon: url("../../assets/img/festive-afternoon.jpg");
+
 ::ng-deep {
     #main-slider {
         .item {
@@ -5,6 +8,15 @@
             background-repeat: no-repeat!important;
             background-position: center center!important;
             background-size: 100%!important;
+        }
+        // Both photos are listed, so the second one is already loaded when it comes to the front at 13:00
+        .item.festive {
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .35)), $festive-morning, $festive-afternoon!important;
+            background-size: cover!important;
+        }
+        .item.festive.afternoon {
+            background-image: $festive-afternoon, $festive-morning!important;
         }
     }
 

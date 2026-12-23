@@ -1,5 +1,5 @@
 <!-- snow  -->
-<div class="snowflakes noPrint" aria-hidden="true" *ngIf="snow">
+<div class="snowflakes noPrint" aria-hidden="true" *ngIf="festive">
   <div *ngFor="let i of [0,1,2,3,4,5,6,7,8,9]" class="snowflake">
   ❅
   </div>
@@ -23,7 +23,7 @@
 <!-- back photo slightly zooming on 1st currency page stay fixed-maybe -->
 <section id="main-slider" class="carousel">
   <div class="carousel-inner">
-    <div class="item active">
+    <div class="item active" [class.festive]="festive && shalterLink" [class.afternoon]="afternoon">
       <div class="container">
         <div class="carousel-content">
           <app-currency-list *ngIf="this.editLink==false && this.shalterLink==false"></app-currency-list>

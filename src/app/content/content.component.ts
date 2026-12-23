@@ -13,15 +13,19 @@ export class ContentComponent implements OnInit {
   public status: 'sending' | 'sent' | 'failed';
   public editLink = false;
   public shalterLink = false;
-  public readonly snow = this.isFestive(new Date());
 
   message: IMessage = {};
 
   constructor(private appService: AppService, private router: Router) { }
 
-  // 15 December to 14 January
-  private isFestive(date: Date): boolean {
+  // 15 December to 14 January. Getters, because the counter display stays open for days.
+  get festive(): boolean {
+    const date = new Date();
     return (date.getMonth() === 11 && date.getDate() >= 15) || (date.getMonth() === 0 && date.getDate() <= 14);
+  }
+
+  get afternoon(): boolean {
+    return new Date().getHours() >= 13;
   }
 
   private subscribeRouterChanges() {
