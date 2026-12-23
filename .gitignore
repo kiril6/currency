@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/.angular
 /tmp
 /out-tsc
 
@@ -46,3 +47,6 @@ Thumbs.db
 
 # weather cache, written by weather.php on the host
 /src/assets/weather.json
+
+# rate limit counters, written by limit.php on the host
+/src/assets/*.limit

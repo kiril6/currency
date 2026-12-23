@@ -8,11 +8,12 @@ export interface IMessage {
   name?: string;
   email?: string;
   messageBox?: string;
+  website?: string;
 }
 
 export type RateUpdate = Pick<IRate, 'currency' | 'buy' | 'sell' | 'checked'>;
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AppService {
   constructor(private http: HttpClient) { }
 

@@ -1,62 +1,33 @@
-<!-- snow  -->
-<div class="snowflakes noPrint" aria-hidden="true" *ngIf="festive">
-  <div *ngFor="let i of [0,1,2,3,4,5,6,7,8,9]" class="snowflake">
-  ❅
+@if (festive()) {
+  <div class="snowflakes noPrint" aria-hidden="true">
+    @for (i of snowflakes; track i) {
+      <div class="snowflake">❅</div>
+    }
   </div>
-</div>
-<!-- end snow -->
+}
 
-
-<!--
-  <div class="col-md-12 collapse in" id="map" style="opacity: 0.8;filter: alpha(opacity=80);">
-    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2965.219248296016!2d21.42829931521855!3d41.995569979213144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0000000000000000%3A0xdbaddbf99023fcb5!2sIntercoop+-+Currency+Exchange+Office!5e0!3m2!1sen!2sus!4v1465155940175"
-      width="100%" height="250" frameborder="0" style="border:0" allowfullscreen="no"></iframe>
-  </div>
-  <div class="text-center">
-    <a href="#map" class="btn btn-success btn-xs" data-toggle="collapse" role="button"><b>toggle map</b></a>
-  </div>
-  -->
-<!-- <div class="mailing-list"></div>
-</div> -->
-
-<!-- slider -->
-<!-- back photo slightly zooming on 1st currency page stay fixed-maybe -->
 <section id="main-slider" class="carousel">
   <div class="carousel-inner">
-    <div class="item active" [class.festive]="festive && shalterLink" [class.afternoon]="afternoon">
+    <div class="item active" [class.festive]="festive() && view() === 'shalter'" [class.afternoon]="afternoon()">
       <div class="container">
         <div class="carousel-content">
-          <app-currency-list *ngIf="this.editLink==false && this.shalterLink==false"></app-currency-list>
-          <app-update *ngIf="this.editLink==true && this.shalterLink==false"></app-update>
-          <app-currency-shalter *ngIf="this.editLink==false && this.shalterLink==true"></app-currency-shalter>
+          @switch (view()) {
+            @case ('update') {
+              @defer (on immediate) {
+                <app-update />
+              }
+            }
+            @case ('shalter') { <app-currency-shalter /> }
+            @default { <app-currency-list /> }
+          }
         </div>
       </div>
     </div>
-    <!--/.item-->
-    <!-- <div class="item">
-            <div class="container">
-                <div class="carousel-content">
-                    <h1>You can also get the source code</h1>
-                    <p class="lead">Continue developing based on this source code<br>or start a new idea</p>
-                </div>
-            </div>
-        </div> -->
-    <!--/.item-->
-    <!-- <div class="item">
-            <div class="container">
-                <div class="carousel-content">
-                    <p class="lead">Mobile apps, future<br>Hire me for your ideas</p>
-                </div>
-            </div>
-        </div> -->
-    <!--/.item-->
   </div>
-  <!--/.carousel-inner-->
-  <!-- <a class="prev" href="#main-slider" data-slide="prev"><i class="fa fa-chevron-left" aria-hidden="true"></i></a>
-    <a class="next" href="#main-slider" data-slide="next"><i class="fa fa-chevron-right" aria-hidden="true"></i></a> -->
 </section>
 
-<section id="services" *ngIf="this.editLink==false && this.shalterLink==false">
+@if (view() === 'home') {
+<section id="services">
   <div class="container">
     <div class="box first">
       <div class="row">
@@ -65,38 +36,42 @@
             <img style="width: 60px" src="assets/img/logo2.png" alt="">
             <h4>{{"services1" | translate}}</h4>
             <p>{{"services2" | translate}}</p>
-            <p></p>
           </div>
         </div>
-        <!--/.col-md-4-->
       </div>
-      <!--/.row-->
-    </div>
-    <!--/.box-->
-  </div>
-  <!--/.container-->
-</section>
+      <div class="row photos noPrint">
+        @for (photo of photos; track photo.src) {
+          <div class="col-sm-4">
+            <img class="img-responsive" [src]="photo.src" [alt]="photo.alt" width="720" height="480" loading="lazy">
+          </div>
+        }
+      </div>
+          </div>
+      </div>
+  </section>
 
-<section id="portfolio" *ngIf="this.editLink==false && this.shalterLink==false">
+<section id="portfolio">
   <div class="container">
     <div class="box">
       <div class="center gap">
 
         <div class="row">
           <div class="col-md-12">
-              <h2>{{"services_title" | translate}}</h2>
+              <h2><i class="fa fa-exchange" aria-hidden="true"></i> {{"services_title" | translate}}</h2>
           </div>
         
-          <div class="col-md-6 col-sm-6 col-xs-12">
+          <div class="col-md-12">
             <p class="lead">{{"services_description" | translate}}</p>
-            EUR AUD CAD JPY CHF
-            <br>GBP USD RSD ALL TRY MKD
+            <ul class="currencies">
+              @for (currency of currencies; track currency.code) {
+                <li><span class="{{ currency.flag }}" aria-hidden="true"></span> {{ currency.code }}</li>
+              }
+            </ul>
           </div>
 
         </div>
       </div>
-      <!--/.center-->
-      <div class="row">
+            <div class="row">
         <div class="col-md-6 col-sm-6 col-xs-12 text-center list-services">
           <a id="call" href="tel:+38923239522" class="btn btn-success btn-sm hvr-icon-grow-rotate">
             <span class="fa fa-phone hvr-icon"></span>&nbsp;&nbsp;{{"call_us" | translate}}</a>
@@ -108,133 +83,123 @@
         </div>
       </div>
     </div>
-    <!--/.box-->
-  </div>
-  <!--/.container-->
-</section>
-<!--/#portfolio-->
+      </div>
+  </section>
 
-<section id="about-us" *ngIf="this.editLink==false && this.shalterLink==false">
+<section id="about-us">
   <div class="container">
     <div class="box images">
       <div class="center">
-        <h2>{{"about_us_title" | translate}}</h2>
-        <p class="lead">{{"about_us1" | translate}}</p>
+        <h2><i class="fa fa-users" aria-hidden="true"></i> {{"about_us_title" | translate}}</h2>
+        <p class="lead"><i class="fa fa-calendar-check-o" aria-hidden="true"></i> {{"about_us1" | translate}}</p>
         <p>{{"about_us2" | translate}}</p>
         <br>
       </div>
       <div class="gap"></div>
       <div id="team-scroller" class="carousel scale">
         <div class="carousel-inner slider">
-          <div class="item active">
+          <div class="item" [class.active]="slide() === 0">
             <div class="row">
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Intercoop exchange office in Skopje, street sign" class="img-responsive img-thumbnail " src="assets/img/slider/1.jpg">
+                    <img alt="Intercoop exchange office in Skopje, street sign" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/1.jpg">
                   </p>
-                  <!-- <h3>Agnes Smith<small class="designation">CEO &amp; Founder</small></h3> -->
-                </div>
+                                  </div>
               </div>
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Менувачница Интеркооп, Скопје" class="img-responsive img-thumbnail " src="assets/img/slider/2.jpg">
+                    <img alt="Менувачница Интеркооп, Скопје" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/2.jpg">
                   </p>
-                  <!-- <h3>Donald Ford<small class="designation">Senior Vice President</small></h3> -->
-                </div>
+                                  </div>
               </div>
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Entrance of the Intercoop exchange office" class="img-responsive img-thumbnail " src="assets/img/slider/3.jpg">
+                    <img alt="Entrance of the Intercoop exchange office" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/3.jpg">
                   </p>
-                  <!-- <h3>Karen Richardson<small class="designation">Assitant Vice President</small></h3> -->
-                </div>
+                                  </div>
               </div>
             </div>
           </div>
-          <div class="item">
+          <div class="item" [class.active]="slide() === 1">
             <div class="row">
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Currency exchange office sign at night" class="img-responsive img-thumbnail " src="assets/img/slider/4.jpg">
+                    <img alt="Currency exchange office sign at night" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/4.jpg">
                   </p>
-                  <!-- <h3>David Robbins<small class="designation">Co-Founder</small></h3> -->
-                </div>
+                                  </div>
               </div>
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Intercoop sign with the currencies on offer" class="img-responsive img-thumbnail " src="assets/img/slider/5.jpg">
+                    <img alt="Intercoop sign with the currencies on offer" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/5.jpg">
                   </p>
-                  <!-- <h3>Philip Mejia<small class="designation">Marketing Manager</small></h3> -->
-                </div>
+                                  </div>
               </div>
               <div class="col-sm-4">
                 <div class="member">
                   <p>
-                    <img alt="Intercoop exchange counter" class="img-responsive img-thumbnail " src="assets/img/slider/6.jpg">
+                    <img alt="Intercoop exchange counter" class="img-responsive img-thumbnail " loading="lazy" src="assets/img/slider/6.jpg">
                   </p>
-                  <!-- <h3>Charles Erickson<small class="designation">Support Manager</small></h3> -->
-                </div>
+                                  </div>
               </div>
             </div>
           </div>
         </div>
-        <a class="left-arrow" href="#team-scroller" data-slide="prev">
-          <i class="fa fa-angle-left fa-4x"></i>
-        </a>
-        <a class="right-arrow" href="#team-scroller" data-slide="next">
-          <i class="fa fa-angle-right fa-4x"></i>
-        </a>
-        <!-- https://github.com/bergben/ng2-image-gallery -->
-        <!-- <ng2-image-gallery [images]="myImages" [asText]="'content'" [asThumbnail]="'mythumb'"></ng2-image-gallery>  -->
+        <button type="button" class="left-arrow" (click)="slide.set(1 - slide())" [attr.aria-label]="'previous' | translate">
+          <i class="fa fa-angle-left fa-4x" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="right-arrow" (click)="slide.set(1 - slide())" [attr.aria-label]="'next' | translate">
+          <i class="fa fa-angle-right fa-4x" aria-hidden="true"></i>
+        </button>
       </div>
-      <!--/.carousel-->
-    </div>
-    <!--/.box-->
-  </div>
-  <!--/.container-->
-</section>
-<!--/#about-us-->
+          </div>
+      </div>
+  </section>
 
-<section id="contact" *ngIf="this.editLink==false && this.shalterLink==false">
+<section id="contact">
   <div class="container">
     <div class="box last">
       <div class="row">
         <div class="col-md-4 col-sm-6 col-xs-12 noPrint">
-          <h2>{{"contact_form" | translate }}</h2>
+          <h2><i class="fa fa-comments-o" aria-hidden="true"></i> {{"contact_form" | translate }}</h2>
           <div>
             <fieldset id="contact_form" class="contact-form">
               <div class="row">
                 <div class="col-sm-12 col-xs-12 col-md-12">
                   <form (ngSubmit)="sendEmail(f)" id="ajax-contact" #f="ngForm">
+                    <!-- Left empty by people; a bot that fills every field is turned away. -->
+                    <input type="text" name="website" class="website" tabindex="-1" autocomplete="off" aria-hidden="true" [(ngModel)]="message.website">
                     <div class="form-group">
-                      <label for="name">{{"name" | translate }}</label>
+                      <label for="name"><i class="fa fa-user" aria-hidden="true"></i> {{"name" | translate }}</label>
                       <input #name="ngModel" required pattern="\s*\S.*" maxlength="50" autocomplete="name" name="name" type="text"
                         class="form-control" id="name" [(ngModel)]="message.name">
-                      <span class="field-error" *ngIf="name.invalid && name.touched">{{"fill_the_field" | translate}}</span>
+                      @if (name.invalid && name.touched) { <span class="field-error">{{"fill_the_field" | translate}}</span> }
                     </div>
                     <div class="form-group">
-                      <label for="email">{{"email" | translate }}</label>
+                      <label for="email"><i class="fa fa-envelope-o" aria-hidden="true"></i> {{"email" | translate }}</label>
                       <input #email="ngModel" required email pattern="[^@\s]+@[^@\s]+\.[^@\s]+" maxlength="100" autocomplete="email" name="email" type="email"
                         class="form-control" id="email" [(ngModel)]="message.email">
-                      <span class="field-error" *ngIf="email.invalid && email.touched">{{"email_invalid" | translate}}</span>
+                      @if (email.invalid && email.touched) { <span class="field-error">{{"email_invalid" | translate}}</span> }
                     </div>
                     <div class="form-group">
-                      <label for="messageBox">{{"message" | translate }}</label>
+                      <label for="messageBox"><i class="fa fa-pencil" aria-hidden="true"></i> {{"message" | translate }}</label>
                       <textarea #messageBox="ngModel" required pattern="\s*\S[\s\S]*" maxlength="1000" name="messageBox"
                         class="form-control" rows="5" [(ngModel)]="message.messageBox" id="messageBox"></textarea>
-                      <span class="field-error" *ngIf="messageBox.invalid && messageBox.touched">{{"fill_the_field" | translate}}</span>
+                      @if (messageBox.invalid && messageBox.touched) { <span class="field-error">{{"fill_the_field" | translate}}</span> }
                     </div>
-                    <button [disabled]="f.invalid || status==='sending'" type="submit" class="btn btn-primary hvr-icon-rotate" id="send">
-                      <span class="glyphicon glyphicon-send hvr-icon" aria-hidden="true"></span>&nbsp;{{"send" | translate}}
+                    <button [disabled]="f.invalid || status() === 'sending'" type="submit" class="btn btn-primary hvr-icon-rotate" id="send">
+                      <span class="fa fa-paper-plane hvr-icon" aria-hidden="true"></span>&nbsp;{{"send" | translate}}
                     </button>
                     <p class="send-status" role="status">
-                      <span *ngIf="status==='sent'"><i class="fa fa-check-circle-o" aria-hidden="true"></i>&nbsp;{{"sendY" | translate}}</span>
-                      <span *ngIf="status==='failed'" class="field-error">{{"modal_body" | translate}}</span>
+                      @switch (status()) {
+                        @case ('sent') { <span><i class="fa fa-check-circle-o" aria-hidden="true"></i>&nbsp;{{"sendY" | translate}}</span> }
+                        @case ('too-many') { <span class="field-error">{{"too_many" | translate}}</span> }
+                        @case ('failed') { <span class="field-error">{{"modal_body" | translate}}</span> }
+                      }
                     </p>
                   </form>
                 </div>
@@ -243,17 +208,16 @@
             </fieldset>
           </div>
         </div>
-        <!--/.col-sm-5-->
-        <div class="col-md-4 col-sm-6 col-xs-12 moveUP">
-          <h2 class="noPrint">{{"location_title" | translate}}</h2>
-          <span>{{"address_title" | translate}}</span>
+                <div class="col-md-4 col-sm-6 col-xs-12 moveUP">
+          <h2 class="noPrint"><i class="fa fa-map-marker" aria-hidden="true"></i> {{"location_title" | translate}}</h2>
+          <span><i class="fa fa-building-o" aria-hidden="true"></i> {{"address_title" | translate}}</span>
           <br> {{"address" | translate}}
           <br>
           <br>
 
           <div class="noPrint">
             <iframe [title]="'location_title' | translate" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2965.219248296016!2d21.42829931521855!3d41.995569979213144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0000000000000000%3A0xdbaddbf99023fcb5!2sIntercoop+-+Currency+Exchange+Office!5e0!3m2!1sen!2sus!4v1465155940175"
-              width="90%" height="250" frameborder="0" style="border:0" allowfullscreen="no"></iframe>
+              width="90%" height="250" loading="lazy" style="border:0"></iframe>
             <br>
             <br>
 
@@ -265,15 +229,12 @@
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <div class="noPrint">
-            <h2>{{"find_us" | translate}}</h2>
+            <h2><i class="fa fa-search" aria-hidden="true"></i> {{"find_us" | translate}}</h2>
             <p class="social">
-              <a href="https://www.facebook.com/IntercoopExchangeOffice/" title="Facebook" class="facebook hvr-icon-grow">
+              <a href="https://www.facebook.com/IntercoopExchangeOffice/" title="Facebook" class="facebook hvr-icon-grow" aria-label="Facebook">
                 <i class="fa fa-facebook hvr-icon"></i>
               </a>
-              <!-- <a href="https://plus.google.com/116118647434016492795/" title="" class="gplus hvr-icon-grow">
-                <i class="fa fa-google-plus hvr-icon"></i>
-              </a> -->
-            </p>
+                          </p>
           </div>
 
           <div class="moveUP2">
@@ -291,7 +252,7 @@
               <i class="fa fa-envelope-o hvr-icon" aria-hidden="true"></i>
             </a>
             <br class="noPrint">
-            <br> {{"business_hours" | translate}}
+            <br> <i class="fa fa-clock-o" aria-hidden="true"></i> {{"business_hours" | translate}}
             <br> {{"monday" | translate }}
             <br> {{"tuesday" | translate }}
             <br> {{"wednesday" | translate }}
@@ -302,16 +263,12 @@
           </div>
           <br class="noPrint">
           <br class="noPrint">
-          <div class="fb-like noPrint" data-href="https://www.facebook.com/IntercoopExchangeOffice/" data-layout="button_count"
-            data-action="like" data-size="small" data-show-faces="false" data-share="true"></div>
+          <!-- The like button without Facebook's script; loaded only when it is scrolled to. -->
+          <iframe class="fb-like noPrint" title="Facebook" loading="lazy" width="160" height="28"
+            src="https://www.facebook.com/plugins/like.php?href=https%3A%2F%2Fwww.facebook.com%2FIntercoopExchangeOffice%2F&layout=button_count&action=like&size=small&share=true"></iframe>
         </div>
-        <!--/.col-sm-6-->
+              </div>
+          </div>
       </div>
-      <!--/.row-->
-    </div>
-    <!--/.box-->
-  </div>
-  <!--/.container-->
-</section>
-
-<!-- demo interesting site for comparison http://bootstrapdevelop.com/demo/devtheme-v1.1/ -->
+  </section>
+}

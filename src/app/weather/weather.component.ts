@@ -1,5 +1,6 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { Component, computed } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface IWeather {
   temperature: number;
@@ -8,25 +9,25 @@ interface IWeather {
 }
 
 const ICONS = {
-  thunder: 'fa-bolt', sleet: 'fa-asterisk', snow: 'fa-asterisk', rain: 'fa-umbrella',
+  thunder: 'fa-bolt', sleet: 'fa-tint', snow: 'fa-snowflake-o', rain: 'fa-umbrella',
   fog: 'fa-align-justify', partlycloudy: 'fa-cloud', cloudy: 'fa-cloud', clear: 'fa-sun-o'
 };
 
 @Component({
   selector: 'app-weather',
+  imports: [TranslatePipe],
   templateUrl: './weather.component.html',
   styleUrls: ['./weather.component.scss']
 })
-export class WeatherComponent implements OnInit {
-  public weather: IWeather;
-  public icon: string;
-
-  constructor(private http: HttpClient) { }
-
-  ngOnInit() {
-    this.http.get<IWeather>('assets/weather.php').subscribe(weather => {
-      this.weather = weather;
-      this.icon = weather.sky === 'clear' && weather.night ? 'fa-moon-o' : ICONS[weather.sky];
-    }, () => { /* no weather, no line: the page works without it */ });
-  }
+export class WeatherComponent {
+  // No weather, no line: the page works without it.
+  private readonly response = httpResource<IWeather>(() => 'assets/weather.php');
+  protected readonly weather = computed(() => {
+    const weather = this.response.hasValue() ? this.response.value() : undefined;
+    return weather && weather.sky in ICONS ? weather : undefined;
+  });
+  protected readonly icon = computed(() => {
+    const weather = this.weather()!;
+    return weather.sky === 'clear' && weather.night ? 'fa-moon-o' : ICONS[weather.sky];
+  });
 }

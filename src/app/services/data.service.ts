@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
-import { EMPTY, Observable, Subscription, timer } from 'rxjs';
-import { catchError, exhaustMap, shareReplay } from 'rxjs/operators';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, fromEvent, merge, timer } from 'rxjs';
+import { catchError, exhaustMap, filter, map, tap } from 'rxjs/operators';
 
 import { IRate } from './convert';
 
@@ -10,43 +11,52 @@ export interface IRateList {
   values: IRate[];
 }
 
-@Injectable()
-export class DataService implements OnDestroy {
-  public data: IRateList;
-  public readonly list$: Observable<IRateList>;
-  private sub: Subscription;
+// The office's date, in the dd.MM.yyyy form that updateCurrency.php writes.
+export function officeDate(date: Date): string {
+  return date.toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje' }).replace(/\//g, '.');
+}
 
-  constructor(http: HttpClient) {
-    this.list$ = timer(0, 5000).pipe(
+@Injectable({ providedIn: 'root' })
+export class DataService {
+  readonly data = signal<IRateList | undefined>(undefined);
+  // Moves with every poll, so whatever depends on the clock follows it on a screen left open for days.
+  readonly now = signal(new Date());
+  private readonly failed = signal(false);
+
+  readonly today = computed(() => officeDate(this.now()));
+  readonly state = computed<'loading' | 'failed' | 'today' | 'sunday' | 'not-published'>(() => {
+    const data = this.data();
+    if (!data) {
+      return this.failed() ? 'failed' : 'loading';
+    }
+    if (data.datum === this.today()) {
+      return 'today';
+    }
+    const sunday = this.now().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje', weekday: 'short' }) === 'Sun';
+    return sunday ? 'sunday' : 'not-published';
+  });
+
+  constructor() {
+    const http = inject(HttpClient);
+    const poll = timer(0, 30000).pipe(map(tick => tick === 0));
+    const shown = fromEvent(document, 'visibilitychange').pipe(map(() => false));
+    merge(poll, shown).pipe(
+      tap(() => this.now.set(new Date())),
+      // A hidden tab does not ask; it asks again as soon as it is looked at.
+      filter(first => first || !document.hidden),
       exhaustMap(() => http.get<IRateList>('assets/currency.json?nocache=' + Date.now()).pipe(
         catchError(error => {
           console.error('currency.json was not loaded', error);
+          this.failed.set(true);
           return EMPTY;
         })
       )),
-      shareReplay(1)
-    );
-    this.sub = this.list$.subscribe(data => this.data = data);
-  }
-
-  // The office's date, in the dd.MM.yyyy form that updateCurrency.php writes.
-  get today(): string {
-    return new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje' }).replace(/\//g, '.');
-  }
-
-  get isToday(): boolean {
-    return !!this.data && this.data.datum === this.today;
-  }
-
-  get isSunday(): boolean {
-    return new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Skopje', weekday: 'short' }) === 'Sun';
+      filter(list => Array.isArray(list?.values)),
+      takeUntilDestroyed()
+    ).subscribe(list => this.data.set(list));
   }
 
   reload() {
     location.reload();
-  }
-
-  ngOnDestroy() {
-    this.sub.unsubscribe();
   }
 }

@@ -1,17 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { IRate } from '../services/convert';
+import { RateStatusComponent } from '../rate-status/rate-status.component';
 import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-currency-shalter',
+  imports: [TranslatePipe, RateStatusComponent],
   templateUrl: './currency-shalter.component.html',
-  styleUrls: ['./currency-shalter.component.scss']
+  styleUrls: ['../rates.scss', './currency-shalter.component.scss']
 })
 export class CurrencyShalterComponent {
-  constructor(public dataService: DataService) { }
-
-  byCurrency(_index: number, rate: IRate) {
-    return rate.currency;
-  }
+  protected readonly dataService = inject(DataService);
+  protected readonly days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 }

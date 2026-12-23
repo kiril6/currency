@@ -1,11 +1,18 @@
-import { enableProdMode } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { provideHttpClient } from '@angular/common/http';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, Routes, withHashLocation } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 
-import { AppModule } from './app/app.module';
-import { environment } from './environments/environment';
+import { AppComponent } from './app/app.component';
 
-if (environment.production) {
-  enableProdMode();
-}
+// The routes only give the addresses; ContentComponent picks the view from the URL.
+const routes: Routes = [
+  { path: '', children: [] },
+  { path: 'update', children: [] },
+  { path: 'shalter', children: [] },
+  { path: '**', redirectTo: '' }
+];
 
-platformBrowserDynamic().bootstrapModule(AppModule);
+bootstrapApplication(AppComponent, {
+  providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideTranslateService({ fallbackLang: 'en' })]
+}).catch(error => console.error(error));

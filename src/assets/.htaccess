@@ -1,0 +1,4 @@
+# The counters of limit.php and half-written files are not for reading.
+<FilesMatch "\.(limit|tmp)$">
+  Require all denied
+</FilesMatch>

@@ -14,7 +14,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, 'post-only');
 }
 
+// Another site cannot post JSON from a visitor's browser without the server allowing it.
+if (stripos(isset($_SERVER['CONTENT_TYPE']) ? $_SERVER['CONTENT_TYPE'] : '', 'application/json') !== 0) {
+    respond(415, 'json-only');
+}
+
 $request = json_decode(file_get_contents('php://input'), true);
+
+// People leave the hidden field empty; a bot is told it worked.
+if (!empty($request['website'])) {
+    respond(200, 'sent');
+}
 $fields = [];
 foreach (['name', 'email', 'messageBox'] as $key) {
     $fields[$key] = isset($request[$key]) && is_string($request[$key]) ? trim($request[$key]) : '';
@@ -31,8 +41,13 @@ if ($name === '' || !$email || $message === '' || strlen($name) > 200 || strlen(
     respond(422, 'invalid');
 }
 
+require __DIR__ . '/limit.php';
+if (tooMany('mail', 5, 3600)) {
+    respond(429, 'too-many');
+}
+
 // The site sends the mail, so From is the site. Replies go to the visitor.
-$sent = mail(
+$sent = @mail(
     'intercoop.delovski@hotmail.com',
     '=?UTF-8?B?' . base64_encode("intercoop: $name") . '?=',
     "Name: $name\nEmail: $email\n\n$message\n",

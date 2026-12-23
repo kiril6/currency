@@ -1,42 +1,38 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { convert, IRate } from './services/convert';
+import { ContentComponent } from './content/content.component';
+import { FooterComponent } from './footer/footer.component';
+import { HeaderComponent } from './header/header.component';
+import { convert } from './services/convert';
 import { DataService } from './services/data.service';
 
 @Component({
   selector: 'app-root',
+  imports: [FormsModule, TranslatePipe, HeaderComponent, ContentComponent, FooterComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
-  providers: [DataService]
+  styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  public amount: number;
-  public currencyFrom = '';
-  public currencyTo = '';
+  private readonly dataService = inject(DataService);
 
-  constructor(public dataService: DataService) { }
-
-  get rates(): IRate[] {
-    return this.dataService.data ? this.dataService.data.values.filter(rate => rate.checked) : [];
-  }
-
-  get result(): string {
-    const value = convert(this.rates, this.amount, this.currencyFrom, this.currencyTo);
-    return value === null ? '' : `${this.amount} ${this.currencyFrom} = ${value.toFixed(2)} ${this.currencyTo}`;
-  }
-
-  // Keeps the <option> elements, and so an open dropdown, when a poll replaces the list.
-  byCurrency(_index: number, rate: IRate) {
-    return rate.currency;
-  }
+  protected readonly amount = signal<number | null>(null);
+  protected readonly currencyFrom = signal('');
+  protected readonly currencyTo = signal('');
+  protected readonly rates = computed(() => this.dataService.data()?.values.filter(rate => rate.checked) ?? []);
+  protected readonly result = computed(() => {
+    const value = convert(this.rates(), this.amount(), this.currencyFrom(), this.currencyTo());
+    return value === null ? '' : `${this.amount()} ${this.currencyFrom()} = ${value.toFixed(2)} ${this.currencyTo()}`;
+  });
 
   refreshCalc() {
-    this.amount = null;
-    this.currencyFrom = '';
-    this.currencyTo = '';
+    this.amount.set(null);
+    this.currencyFrom.set('');
+    this.currencyTo.set('');
   }
 
   closeModal() {
-    document.getElementById('myModal').classList.remove('showB', 'calculator');
+    document.getElementById('myModal')!.classList.remove('showB', 'calculator');
   }
 }

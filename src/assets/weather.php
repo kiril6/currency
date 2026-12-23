@@ -1,6 +1,6 @@
 <?php
 // Current weather in Skopje for the small line under the rate date.
-// Data: MET Norway, CC BY 4.0. Their terms ask for a User-Agent that names the site, a cache and a credit (it is in the footer).
+// Data: MET Norway, CC BY 4.0. Their terms ask for a User-Agent that names the site, a cache and a credit (it is part of the weather line).
 
 const SOURCE = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=41.9956&lon=21.4314';
 // Part of their symbol code => our word. The first match wins.

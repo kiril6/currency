@@ -1,17 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-footer',
+  imports: [TranslatePipe],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent {
-
-  public newDate;
-
-  getYear(){
-    const dateObj = new Date();
-    return this.newDate = dateObj.getUTCFullYear();
-  }
-
+  protected readonly year = new Date().getFullYear();
 }

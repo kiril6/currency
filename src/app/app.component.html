@@ -1,4 +1,4 @@
-<div id="myModal" class="modal fade in noPrint" role="dialog" aria-labelledby="calculatorTitle">
+<div id="myModal" class="modal fade in noPrint" role="dialog" aria-labelledby="calculatorTitle" (keydown.escape)="closeModal()">
   <div class="modal-dialog">
 
     <!-- Modal content-->
@@ -6,14 +6,14 @@
       <div class="modal-header">
         <button type="button" class="close" (click)="closeModal()" [attr.aria-label]="'close' | translate">&times;</button>
         <h5 class="modal-title" id="calculatorTitle">
-          <b>{{"title_calculator" | translate}}</b>
+          <i class="fa fa-calculator" aria-hidden="true"></i>&nbsp; <b>{{"title_calculator" | translate}}</b>
         </h5>
       </div>
       <div class="modal-body">
         <form id="form_calculator">
           <div class="row">
             <div class="col-xs-9">
-              <input [(ngModel)]="amount" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" id="amount" name="amount"
+              <input [ngModel]="amount()" (ngModelChange)="amount.set($event)" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" id="amount" name="amount"
                 placeholder="{{'enter_amount' | translate}}" [attr.aria-label]="'enter_amount' | translate" class="form-control input-sm" />
             </div>
             <div class="col-xs-3" style="padding-top: 4px; text-align: right">
@@ -23,15 +23,19 @@
             </div>
           </div>
 
-          <select [(ngModel)]="currencyFrom" [attr.aria-label]="'from_currency' | translate" class="form-control input-sm" id="currencyFrom" name="currencyFrom">
+          <select [ngModel]="currencyFrom()" (ngModelChange)="currencyFrom.set($event)" [attr.aria-label]="'from_currency' | translate" class="form-control input-sm" id="currencyFrom" name="currencyFrom">
             <option value="" disabled>{{"from_currency" | translate}}</option>
-            <option [disabled]="currencyTo==='MKD'" value="MKD">MKD</option>
-            <option *ngFor="let rate of rates; trackBy: byCurrency" [disabled]="currencyTo===rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+            <option [disabled]="currencyTo() === 'MKD'" value="MKD">MKD</option>
+            @for (rate of rates(); track rate.currency) {
+              <option [disabled]="currencyTo() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+            }
           </select>
-          <select [(ngModel)]="currencyTo" [attr.aria-label]="'into_currency' | translate" class="form-control input-sm" id="currencyTo" name="currencyTo">
+          <select [ngModel]="currencyTo()" (ngModelChange)="currencyTo.set($event)" [attr.aria-label]="'into_currency' | translate" class="form-control input-sm" id="currencyTo" name="currencyTo">
             <option value="" disabled>{{"into_currency" | translate}}</option>
-            <option [disabled]="currencyFrom==='MKD'" value="MKD">MKD</option>
-            <option *ngFor="let rate of rates; trackBy: byCurrency" [disabled]="currencyFrom===rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+            <option [disabled]="currencyFrom() === 'MKD'" value="MKD">MKD</option>
+            @for (rate of rates(); track rate.currency) {
+              <option [disabled]="currencyFrom() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+            }
           </select>
         </form>
       </div>
@@ -39,7 +43,7 @@
         <button type="button" class="btn btn-primary btn-sm" (click)="closeModal()">{{"close" | translate}}</button>
         <div class="pull-left">
           &nbsp;
-          <b class="result" aria-live="polite">{{result}}</b>
+          <b class="result" aria-live="polite">{{result()}}</b>
         </div>
       </div>
     </div>
@@ -49,8 +53,6 @@
 
 <app-header></app-header>
 
-<app-content>
-  <router-outlet></router-outlet>
-</app-content>
+<app-content />
 
 <app-footer></app-footer>

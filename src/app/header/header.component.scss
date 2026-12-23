@@ -20,15 +20,27 @@
   }
 }
 
-#empty:hover {
- background-color: white;
- cursor: default;
- border-bottom: none;
+// Keeps Facebook and the flag apart from the section links on a wide screen.
+.spacer a, .spacer:hover a {
+  background: white !important;
+  border-bottom: 0 !important;
+  cursor: default;
 }
 
-.nav>li>a>img {
-  border: 1px solid white;
+.navbar-default .navbar-nav > li > a { padding-left: 18px; padding-right: 18px; }
+
+.flag {
+  display: block;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 24px 18px 22px;
+  border: 0;
+  background: none;
+  img { vertical-align: bottom; }
 }
+
+.navbar-toggle { min-width: 44px; min-height: 44px; font-size: 20px; color: #777; }
 
 @media (min-width: 768px) and (max-width: 1199px) {
   .collapse {
@@ -60,13 +72,13 @@
     .navbar-nav>li {
         float: none;
     }
+    .spacer { display: none; }
+    .flag { padding: 0; }
+    .navbar-default .navbar-nav>li>a { font-size: 16px; }
     .navbar-nav>li>a {
         padding-top: 10px;
         padding-bottom: 10px;
         height: 40px;
         text-align: center;
-        &#empty {
-          display: none;
-        }
     }
 }

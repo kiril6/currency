@@ -1,32 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { IRate } from '../services/convert';
+import { RateStatusComponent } from '../rate-status/rate-status.component';
 import { DataService } from '../services/data.service';
+import { WeatherComponent } from '../weather/weather.component';
 
 @Component({
   selector: 'app-currency-list',
+  imports: [TranslatePipe, RateStatusComponent, WeatherComponent],
   templateUrl: './currency-list.component.html',
-  styleUrls: ['./currency-list.component.scss']
+  styleUrls: ['../rates.scss', './currency-list.component.scss']
 })
 export class CurrencyListComponent {
-  public moreExpanded = false;
-
-  constructor(public dataService: DataService) { }
-
-  byCurrency(_index: number, rate: IRate) {
-    return rate.currency;
-  }
+  protected readonly dataService = inject(DataService);
+  protected readonly moreExpanded = signal(false);
 
   print() {
     window.print();
   }
 
   calculator() {
-    document.getElementById('myModal').classList.add('showB', 'calculator');
-    document.getElementById('amount').focus();
-  }
-
-  seeMore() {
-    this.moreExpanded = true;
+    document.getElementById('myModal')!.classList.add('showB', 'calculator');
+    document.getElementById('amount')!.focus();
   }
 }

@@ -22,9 +22,16 @@ if (!is_string($hash)) {
     respond(500, 'password-not-set');
 }
 
+// Ten wrong passwords from one address lock it for 15 minutes.
+require __DIR__ . '/limit.php';
+if (tooMany('password', 10, 900, false)) {
+    respond(429, 'too-many-tries');
+}
+
 $request = json_decode(file_get_contents('php://input'), true);
 $password = isset($request['password']) && is_string($request['password']) ? $request['password'] : '';
 if (!password_verify($password, $hash)) {
+    tooMany('password', 10, 900);
     sleep(1);
     respond(403, 'wrong-password');
 }

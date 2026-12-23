@@ -8,7 +8,7 @@ export interface IRate {
 
 // The office buys `from` at its buy rate and sells `to` at its sell rate; both are quoted in MKD.
 // Returns null when the amount or one of the rates is missing.
-export function convert(rates: IRate[], amount: number, from: string, to: string): number | null {
+export function convert(rates: IRate[], amount: number | null, from: string, to: string): number | null {
   const rateOf = (code: string, side: 'buy' | 'sell') => {
     if (code === 'MKD') {
       return 1;
@@ -18,5 +18,5 @@ export function convert(rates: IRate[], amount: number, from: string, to: string
   };
   const buy = rateOf(from, 'buy');
   const sell = rateOf(to, 'sell');
-  return amount > 0 && buy > 0 && sell > 0 ? amount * buy / sell : null;
+  return amount !== null && amount > 0 && buy > 0 && sell > 0 ? amount * buy / sell : null;
 }

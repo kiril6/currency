@@ -31,7 +31,7 @@ The `Build and deploy` workflow builds every push to `new-design`. It reaches th
 2. Read the file list in the `Upload` step. Continue only if every listed change is expected.
 3. Run it again with mode `deploy`.
 
-`assets/currency.json` and the PHP files are never uploaded. Nothing on the host is deleted.
+`assets/currency.json` and the PHP files are never uploaded. Nothing on the host is deleted. `assets/.htaccess` is uploaded; it keeps the rate-limit counters private.
 
 ## PHP files and the editor password
 
@@ -51,13 +51,15 @@ The workflow does not upload PHP, so copy these by hand (SFTP or the file manage
    <?php return 'PASTE_THE_HASH_HERE';
    ```
 
-5. Upload `src/assets/updateCurrency.php`, `src/assets/mailer.php` and `src/assets/weather.php` to `assets/`. From now until the site build is deployed the old editor cannot save. The rates stay as they are.
+5. Upload `src/assets/limit.php` first, then `src/assets/updateCurrency.php`, `src/assets/mailer.php` and `src/assets/weather.php` to `assets/`. The other two need `limit.php`. From now until the site build is deployed the old editor cannot save. The rates stay as they are.
 6. Deploy the site build as described above.
 7. Save the real rates of the day once in `/#/update`, and check the date and one rate on the main page.
 8. Send yourself one message with the contact form. It is sent from `website@intercoop.delovski.net`; if it does not arrive, create that mailbox on the host.
 9. The main page shows the current weather in Skopje under the date. `weather.php` reads it from MET Norway and keeps it for 30 minutes in `assets/weather.json`. If the line is missing, the host does not allow outgoing requests or PHP has no curl; the rest of the page works without it.
 
 To change the password later, repeat steps 3 and 4.
+
+Ten wrong passwords from one address lock the editor for 15 minutes; five messages an hour is the limit of the contact form. To lift a lock, delete `assets/password.limit` or `assets/mail.limit` on the host.
 
 ## Rolling back
 

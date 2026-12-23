@@ -1,86 +1,66 @@
 <div id="updateLayer" class="animated fadeIn back">
 
-  <div class="currencyPrint" *ngIf="dataService.isToday; else noCurrency">
-    <div class="animated fadeInDown">
-      <h1 class="title padding">
-        <div class="col-md-12">
-          <b>
-            <span class="titleFirm">{{"intercoop" | translate}} </span>{{"currency_title" | translate}}</b>
-        </div>
+  @if (dataService.state() === 'today') {
+    <div class="currencyPrint">
+      <div class="animated fadeInDown">
+        <h1 class="title padding">
+          <div class="col-md-12">
+            <b><span class="titleFirm">{{ 'intercoop' | translate }} </span>{{ 'currency_title' | translate }}</b>
+          </div>
 
-        <div class="pull-right printer">
-          <button type="button" class="hvr-icon-float" (click)="calculator()" [attr.aria-label]="'title_calculator' | translate"><i class="fa fa-calculator hvr-icon" aria-hidden="true"></i></button>&nbsp;
-          <button type="button" class="hvr-icon-float" (click)="print()" id="printBtn" [attr.aria-label]="'print' | translate"><i class="fa fa-print hvr-icon" aria-hidden="true"></i></button>&nbsp;
-        </div>
-      </h1>
-      <div class="clearfix"></div>
-      <h5 class="title animated flash">
-        <b class="date">&nbsp;{{dataService.data?.datum}}&nbsp;</b>
-      </h5>
-      <app-weather></app-weather>
-    </div>
+          <div class="pull-right printer">
+            <button type="button" class="hvr-icon-float" (click)="calculator()" [attr.aria-label]="'title_calculator' | translate"><i class="fa fa-calculator hvr-icon" aria-hidden="true"></i></button>&nbsp;
+            <button type="button" class="hvr-icon-float" (click)="print()" id="printBtn" [attr.aria-label]="'print' | translate"><i class="fa fa-print hvr-icon" aria-hidden="true"></i></button>&nbsp;
+          </div>
+        </h1>
+        <div class="clearfix"></div>
+        <h5 class="title animated flash">
+          <i class="fa fa-calendar" aria-hidden="true"></i><b class="date">&nbsp;{{ dataService.data()!.datum }}&nbsp;</b>
+        </h5>
+        <app-weather />
+      </div>
 
-    <div class="animated fadeIn" style="min-height: 464.6px">
-      <table *ngIf="dataService.data" class="table table-responsive table-hover table-currency">
-        <thead>
-          <tr class="tableTitle">
-            <th>{{"currency" | translate}}</th>
-            <th></th>
-            <th>{{"buy" | translate}}</th>
-            <th class="noPrint"></th>
-            <th>{{"sell" | translate}}</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <ng-container *ngFor="let item of dataService.data.values | slice:0:(moreExpanded ? undefined : 10); trackBy: byCurrency">
-              <tr *ngIf="item.checked">
-                <th scope="row">{{item.currency}}</th>
-                <th>1</th>
-                <td>{{item.buy.toFixed(4)}}</td>
-                <td class="noPrint">
-                  <div class="{{item.flag}}"></div>
-                </td>
-                <td>{{item.sell.toFixed(4)}}</td>
-              </tr>
-            </ng-container>
-            <tr class="noPrint" *ngIf="!moreExpanded">
-              <td colspan="4"></td>
-              <td><button type="button" class="btn-link read-more" (click)="seeMore()">{{"more" | translate}}</button></td>
+      <div class="animated fadeIn" style="min-height: 464.6px">
+        <table class="table table-responsive table-hover table-currency">
+          <thead>
+            <tr class="tableTitle">
+              <th>{{ 'currency' | translate }}</th>
+              <th></th>
+              <th>{{ 'buy' | translate }}</th>
+              <th class="noPrint"></th>
+              <th>{{ 'sell' | translate }}</th>
             </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="ticker-wrap">
-      <div class="ticker">
-        <div class="ticker__item noPrint">{{"above_500" | translate}}</div>
-      </div>
-    </div>
-  </div>
+          </thead>
 
-  <ng-template #noCurrency>
-    <div class="no-currency" role="status">
-      <div *ngIf="!dataService.data; else noList">
-        <span class="fa fa-refresh fa-spin fa-2x" aria-hidden="true"></span>
-        <h4 class="title">{{"loading" | translate}}</h4>
+          <tbody>
+            @for (item of dataService.data()!.values.slice(0, moreExpanded() ? undefined : 10); track item.currency) {
+              @if (item.checked) {
+                <tr>
+                  <th scope="row">{{ item.currency }}</th>
+                  <th>1</th>
+                  <td>{{ item.buy.toFixed(4) }}</td>
+                  <td class="noPrint"><div class="{{ item.flag }}" aria-hidden="true"></div></td>
+                  <td>{{ item.sell.toFixed(4) }}</td>
+                </tr>
+              }
+            }
+            @if (!moreExpanded()) {
+              <tr class="noPrint">
+                <td colspan="4"></td>
+                <td><button type="button" class="btn-link read-more" (click)="moreExpanded.set(true)">{{ 'more' | translate }}</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
-      <ng-template #noList>
-        <ng-container *ngIf="dataService.isSunday; else notPublished">
-          <h4 class="title">{{"no_currencySunday1" | translate}}</h4>
-          <br>
-          <h4 class="title">{{"no_currencySunday2" | translate}}</h4>
-        </ng-container>
-        <ng-template #notPublished>
-          <h4 class="title">{{"no_currency1" | translate}}</h4>
-          <br>
-          <h4 class="title">{{"no_currency2" | translate}}</h4>
-          <br>
-          <button (click)="dataService.reload()" type="button" class="btn btn-default btn-sm hvr-icon-grow" [attr.aria-label]="'refresh' | translate">
-            <span class="fa fa-refresh hvr-icon"></span>
-          </button>
-        </ng-template>
-      </ng-template>
+      <div class="ticker-wrap">
+        <div class="ticker">
+          <div class="ticker__item noPrint">{{ 'above_500' | translate }}</div>
+        </div>
+      </div>
     </div>
-  </ng-template>
+  } @else {
+    <app-rate-status />
+  }
 
 </div>

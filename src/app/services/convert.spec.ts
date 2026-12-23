@@ -4,7 +4,7 @@ describe('convert', () => {
   const rates: IRate[] = [
     { currency: 'EUR', buy: 61.3, sell: 61.8, flag: '', checked: true },
     { currency: 'USD', buy: 56.5, sell: 58.3, flag: '', checked: true },
-    { currency: 'DKK', buy: 0, sell: 0, flag: '', checked: null },
+    { currency: 'DKK', buy: 0, sell: 0, flag: '', checked: false },
     { currency: 'NOK', buy: 5.2, sell: 5.4, flag: '', checked: false },
   ];
 

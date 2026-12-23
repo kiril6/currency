@@ -5,7 +5,7 @@
       <span class="titleFirm">{{"intercoop" | translate}}</span>
       <b>{{"currency_title" | translate}}</b>
     </h1>
-    <h5 class="title"><b>{{dataService.today}}</b></h5>
+    <h5 class="title"><b>{{dataService.today()}}</b></h5>
 
     <div class="tools noPrint">
       <button type="button" (click)="openUrl('nbrm')" class="btn btn-primary"><i class="fa fa-globe" aria-hidden="true"></i>&nbsp;<b>NBRM</b></button>
@@ -28,33 +28,40 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let row of rows" [class.noPrint]="!row.checked" [class.wrong]="sellBelowBuy(row)">
+          @for (row of rows(); track row.currency) {
+          <tr [class.noPrint]="!row.checked" [class.wrong]="sellBelowBuy(row)">
             <th scope="row">{{row.currency}}</th>
-            <td *ngFor="let side of ['buy', 'sell']">
+            @for (side of sides; track side) {
+            <td>
               <input type="text" inputmode="decimal" autocomplete="off" required [pattern]="ratePattern" [disabled]="!row.checked"
                 [name]="side + row.currency" [(ngModel)]="row[side]" (blur)="format(row, side)" (keydown.enter)="nextField($event)"
                 [attr.aria-label]="row.currency + ' ' + (side | translate)" class="form-control input-sm" />
             </td>
+            }
             <td class="noPrint">
               <input type="checkbox" [name]="'status' + row.currency" [(ngModel)]="row.checked" [attr.aria-label]="row.currency" class="form-control input-sm" />
             </td>
           </tr>
+          }
         </tbody>
       </table>
 
       <div class="save noPrint">
         <button type="button" (click)="clearFields()" class="btn btn-danger" [attr.aria-label]="'clear' | translate">
-          <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+          <span class="fa fa-trash" aria-hidden="true"></span>
         </button>
         <input type="password" required name="password" [(ngModel)]="password" autocomplete="current-password" class="form-control"
           placeholder="{{'password' | translate}}" [attr.aria-label]="'password' | translate" />
-        <button type="submit" [disabled]="!rows.length || !form.valid || anySellBelowBuy || status==='saving'" class="btn btn-success">
-          <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>&nbsp;{{"save" | translate}}
+        <button type="submit" [disabled]="!rows().length || !form.valid || anySellBelowBuy || status() === 'saving'" class="btn btn-success">
+          <span class="fa fa-floppy-o" aria-hidden="true"></span>&nbsp;{{"save" | translate}}
         </button>
       </div>
       <p class="message noPrint" role="status">
-        <span *ngIf="anySellBelowBuy; else saveResult">{{"sell_below_buy" | translate}}</span>
-        <ng-template #saveResult><span *ngIf="status && status!=='saving'">{{status | translate}}</span></ng-template>
+        @if (anySellBelowBuy) {
+          <span><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{"sell_below_buy" | translate}}</span>
+        } @else if (status() && status() !== 'saving') {
+          <span><i class="fa" [class.fa-check-circle]="status() === 'saved'" [class.fa-exclamation-circle]="status() !== 'saved'" aria-hidden="true"></i> {{ status()! | translate }}</span>
+        }
       </p>
     </form>
   </div>

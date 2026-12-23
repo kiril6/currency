@@ -138,6 +138,10 @@
 .carousel.scale .left-arrow,
 .carousel.scale .right-arrow {
     top: 37%;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: #337ab7;
     position: absolute;
     transition: transform .2s ease-in-out;
     -webkit-transition: transform .2s ease-in-out;
@@ -201,16 +205,45 @@
 #portfolio .box {
     background: #f3f3f3;
     color: rgba(0, 0, 0, 0.6);
-    .money-gram {
-        @media screen and (max-width: 767px) {
-            margin-top: 18px;
-        }
-    }
+}
 
-    img {
-        height: 90px;
-        display: inline;
+.currencies {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto;
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 92px;
+        padding: 6px 10px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        font-weight: bold;
     }
+}
+
+.photos img {
+    margin: 10px auto 0;
+    border-radius: 5px;
+}
+
+h2 .fa { color: #52b6ec; }
+
+.website {
+    position: absolute;
+    left: -10000px;
+}
+
+iframe.fb-like {
+    border: 0;
+    overflow: hidden;
 }
 
 .list-services {

@@ -1,0 +1,76 @@
+// Shared by the public list, the counter display and the editor.
+.table-currency {
+    max-width: 500px;
+    margin: 0 auto;
+    tr th,
+    tr td { vertical-align: middle; }
+    tr:hover { font-weight: bolder; }
+    td { font-variant-numeric: tabular-nums; }
+}
+
+h1.title { font-size: 24px !important; }
+
+.title {
+    cursor: default;
+    color: white;
+    &.padding { padding-top: 10px; }
+    b.date {
+        padding: 0 4px;
+        transition: all .2s ease-in-out;
+        &:hover { font-size: 16px; }
+    }
+}
+
+.animated.back {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 5px;
+    color: whitesmoke;
+    table tr {
+        transition: background-color .2s linear;
+        &:hover { background-color: rgba(0, 0, 0, 0.8); }
+    }
+    .tableTitle {
+        background: #3f7f81;
+        &:hover { background: #3f7f81; }
+        th { text-align: center; }
+        th:first-child { text-align: left; }
+    }
+}
+
+// The running line under the rates.
+.ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    padding-left: 100%;
+}
+
+.ticker {
+    display: inline-block;
+    white-space: nowrap;
+    padding-right: 100%;
+    animation: ticker 30s linear infinite;
+    &:hover { animation-play-state: paused; }
+    &__item {
+        display: inline-block;
+        color: white;
+    }
+}
+
+@keyframes ticker {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-200%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+    .ticker-wrap { padding: 0 8px; }
+    .ticker { animation: none; white-space: normal; padding: 0; }
+}
+
+// Paper: dark text on white.
+@media print {
+    .animated.back { background: none !important; color: black; }
+    .title { color: black; }
+}
