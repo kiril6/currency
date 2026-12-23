@@ -13,9 +13,9 @@
   font-size: 12px;
   line-height: 1.0;
   font-weight: bold;
-  color: #f6821f;
+  color: var(--orange);
   span {
-    color: #012e6f;
+    color: var(--navy);
     font-size: 18px;
   }
 }
@@ -40,7 +40,7 @@
   img { vertical-align: bottom; }
 }
 
-.navbar-toggle { min-width: 44px; min-height: 44px; font-size: 20px; color: #777; }
+.navbar-toggle { min-width: 44px; min-height: 44px; font-size: 20px; color: var(--muted); }
 
 @media (min-width: 768px) and (max-width: 1199px) {
   .collapse {

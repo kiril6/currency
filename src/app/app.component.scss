@@ -51,7 +51,7 @@ button.btn {
     background-color: rgba(256, 256, 256, 0.9);
     .modal-header {
       color: white!important;
-      background-color: rgb(42, 201, 103)!important;
+      background-color: var(--navy)!important;
     }
   }
   .modal-body {
@@ -69,7 +69,7 @@ button.btn {
 }
 
 .modal-header {
-  background-color: #d73b3b;
+  background-color: var(--red);
   color: white;
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;

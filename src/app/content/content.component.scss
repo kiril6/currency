@@ -141,7 +141,7 @@
     padding: 0 8px;
     border: 0;
     background: none;
-    color: #337ab7;
+    color: var(--blue);
     position: absolute;
     transition: transform .2s ease-in-out;
     -webkit-transition: transform .2s ease-in-out;
@@ -203,8 +203,8 @@
 
 //portfolio
 #portfolio .box {
-    background: #f3f3f3;
-    color: rgba(0, 0, 0, 0.6);
+    background: #f5f7fa;
+    color: var(--muted);
 }
 
 .currencies {
@@ -241,7 +241,7 @@
     border-radius: 5px;
 }
 
-h2 .fa { color: #52b6ec; }
+h2 .fa { color: var(--sky); }
 
 // Its own line, not beside the heading.
 .address-title {
@@ -284,7 +284,7 @@ iframe.fb-like {
 //social
 p.social {
     a.facebook {
-        background-color: #4460ae;
+        background-color: var(--blue);
     }
     a.gplus {
         background-color: #c21f25;
@@ -323,7 +323,7 @@ p.social {
 input,
 textarea {
     &.form-control.ng-invalid.ng-touched {
-        border-color: #b3261e !important;
+        border-color: var(--red) !important;
         background-color: #fdecea !important;
     }
 }
@@ -355,4 +355,9 @@ textarea {
     padding-left: 0;
     padding-right: 0;
     font-size: clamp(28px, 7vw, 36px);
+}
+
+#portfolio h2,
+#about-us h2 {
+    color: var(--navy);
 }

@@ -30,8 +30,8 @@ h1.title { font-size: 24px !important; }
         &:hover { background-color: rgba(0, 0, 0, 0.8); }
     }
     .tableTitle {
-        background: #3f7f81;
-        &:hover { background: #3f7f81; }
+        background: var(--navy);
+        &:hover { background: var(--navy); }
         th { text-align: center; }
         th:first-child { text-align: left; }
     }
@@ -72,6 +72,7 @@ h1.title { font-size: 24px !important; }
 // Paper: dark text on white.
 @media print {
     .animated.back { background: none !important; color: black; }
+    .animated.back .tableTitle { background: none; }
     .title { color: black; }
 }
 
