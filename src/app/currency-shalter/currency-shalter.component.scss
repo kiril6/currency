@@ -62,13 +62,14 @@ $festive-afternoon: url("../../assets/img/festive-afternoon.jpg");
     margin-top: -20px;
 }
 
-// Read from the street: the photo stays around the edges, blurred and darkened behind the rates.
+// Read from the street: the photo shows through, softened and darkened; the text has a shadow.
 #updateLayer.back {
-    background-color: rgba(8, 14, 24, .76);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background-color: rgba(8, 14, 24, .5);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
     border: 1px solid rgba(255, 255, 255, .14);
     color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
 }
 
 .table-currency tbody {
