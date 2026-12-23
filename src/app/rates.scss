@@ -21,8 +21,13 @@ h1.title { font-size: 24px !important; }
     }
 }
 
+// The photo shows through, softened and darkened; the text has a shadow.
 .animated.back {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(8, 14, 24, .5);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
     border-radius: 5px;
     color: whitesmoke;
     table tr {
@@ -35,6 +40,16 @@ h1.title { font-size: 24px !important; }
         th { text-align: center; }
         th:first-child { text-align: left; }
     }
+}
+
+.table-currency tbody {
+    td { font-weight: 700; }
+    tr > * { border-top-color: rgba(255, 255, 255, .16) !important; }
+    tr:nth-child(even) { background-color: rgba(255, 255, 255, .07); }
+}
+
+@media screen and (min-width: 768px) {
+    .table-currency tbody tr > * { font-size: 16px; }
 }
 
 // The running line under the rates.
@@ -71,7 +86,7 @@ h1.title { font-size: 24px !important; }
 
 // Paper: dark text on white.
 @media print {
-    .animated.back { background: none !important; color: black; }
+    .animated.back { background: none !important; color: black; text-shadow: none; border: 0; }
     .animated.back .tableTitle { background: none; }
     .title { color: black; }
 }

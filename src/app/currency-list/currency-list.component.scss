@@ -1,4 +1,4 @@
-.printer button, .read-more {
+.printer button {
     padding: 0;
     border: 0;
     background: none;
@@ -12,13 +12,14 @@
 }
 
 .read-more {
+    padding: 4px 14px;
+    border: 1px solid rgba(255, 255, 255, .6);
+    border-radius: 20px;
+    background: none;
     color: white;
-    animation: blinker 1.5s linear infinite;
-}
-
-@keyframes blinker {
-    0%, 100% { opacity: 0.4; }
-    50% { opacity: 1; }
+    white-space: nowrap;
+    &:hover,
+    &:focus { background: rgba(255, 255, 255, .16); text-decoration: none; }
 }
 
 #printBtn {

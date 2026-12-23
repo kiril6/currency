@@ -1,7 +1,7 @@
 @if (weather(); as current) {
-  <a class="weather noPrint" target="_blank" rel="noopener"
+  <a class="weather noPrint" target="_blank" rel="noopener" title="MET Norway"
     href="https://www.yr.no/en/forecast/daily-table/2-785842/North%20Macedonia/Grad%20Skopje/Skopje">
     <span class="fa {{ icon() }}" aria-hidden="true"></span>
-    {{ 'weather.now' | translate }}: {{ current.temperature }} °C, {{ 'weather.' + current.sky | translate }} (MET Norway)
+    {{ 'weather.now' | translate }}: {{ current.temperature }} °C, {{ 'weather.' + current.sky | translate }}
   </a>
 }
