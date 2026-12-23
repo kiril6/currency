@@ -222,6 +222,7 @@
 // The picture flags have no width of their own.
 .currencies li > span {
     display: inline-block;
+    box-shadow: 0 0 0 1px #ddd; // Japan's white would vanish into the chip.
     width: 30px;
     height: 20px;
 }

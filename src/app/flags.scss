@@ -224,3 +224,8 @@ $flag-height: $flag-width * 0.625;
     background-position: -34px -110px;
 }
 
+
+// The home currency; reuses the language switch picture.
+.flag--macedonia {
+    background: url(../assets/img/mk.png) no-repeat center / contain;
+}

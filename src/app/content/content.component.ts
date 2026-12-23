@@ -50,8 +50,8 @@ export class ContentComponent {
   ];
   protected readonly currencies = [
     ['EUR', 'europe'], ['AUD', 'australia'], ['CAD', 'canada'], ['JPY', 'japan'], ['CHF', 'switzerland'],
-    ['GBP', 'uk'], ['USD', 'usa'], ['RSD', 'serbia'], ['ALL', 'albania'], ['TRY', 'turkey'], ['MKD', '']
-  ].map(([code, flag]) => ({ code, flag: flag && `flag--${flag}` }));
+    ['GBP', 'uk'], ['USD', 'usa'], ['RSD', 'serbia'], ['ALL', 'albania'], ['TRY', 'turkey'], ['MKD', 'macedonia']
+  ].map(([code, flag]) => ({ code, flag: `flag--${flag}` }));
 
   sendEmail(form: NgForm) {
     this.status.set('sending');
