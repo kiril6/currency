@@ -1,0 +1,86 @@
+name: Build and deploy
+
+# Every push builds. Only a manual run can touch the host, and it previews by default.
+on:
+  push:
+    branches: [new-design]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: preview lists what would change; deploy uploads it
+        type: choice
+        options: [preview, deploy]
+        default: preview
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Angular 7 does not run on current Node versions.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 14
+      - run: yarn install --frozen-lockfile --ignore-engines
+      - run: yarn prod
+      # The live rates and the server's PHP scripts are owned by the host, never by the repo.
+      - run: rm dist/assets/currency.json dist/assets/*.php dist/3rdpartylicenses.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 30
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: deploy-production
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      PORT: ${{ secrets.DEPLOY_PORT }}
+      USER_NAME: ${{ secrets.DEPLOY_USER }}
+      # Absolute path of the site folder on the host.
+      SITE_DIR: ${{ secrets.DEPLOY_PATH }}
+      SITE_URL: https://intercoop.delovski.net
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          : "${HOST:?}" "${PORT:?}" "${USER_NAME:?}" "${SITE_DIR:?}" "${KEY:?}" "${KNOWN_HOSTS:?}"
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/key
+          printf '%s\n' "$KEY" > ~/.ssh/key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host site\n HostName %s\n Port %s\n User %s\n IdentityFile ~/.ssh/key\n IdentitiesOnly yes\n' \
+            "$HOST" "$PORT" "$USER_NAME" > ~/.ssh/config
+          ssh site "test -f $(printf %q "$SITE_DIR")/index.html"
+
+      - name: Back up the live site
+        if: inputs.mode == 'deploy'
+        run: |
+          ssh site "umask 077; mkdir -p ~/site-backups && tar czf ~/site-backups/site-$(date +%Y%m%d-%H%M%S).tar.gz -C $(printf %q "$SITE_DIR") ."
+
+      # No --delete: files that exist only on the host stay there.
+      - name: Upload (${{ inputs.mode }})
+        run: |
+          dry=""
+          [ "${{ inputs.mode }}" = deploy ] || dry="--dry-run"
+          rsync -rlz --checksum --itemize-changes $dry dist/ "site:$(printf %q "$SITE_DIR")/"
+
+      - name: Check the live site
+        if: inputs.mode == 'deploy'
+        run: |
+          curl -fsS "$SITE_URL/main.js?check=$GITHUB_RUN_ID" | cmp - dist/main.js
+          curl -fsS "$SITE_URL/assets/currency.json?check=$GITHUB_RUN_ID" | sed '1s/^\xEF\xBB\xBF//' | jq -e '.values | length == 34'
