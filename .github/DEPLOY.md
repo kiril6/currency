@@ -17,7 +17,7 @@ Whoever can publish a release in this repository can change the live site, so th
 
 ## Deploying
 
-**Actions > Build and deploy > Run workflow**, branch `new-design`. The run waits until the live site reports the new version, at most 15 minutes. If it fails there, read `intercoop-deploy/deploy.log` on the host.
+**Actions > Build and deploy > Run workflow**, branch `new-design`. The run then watches the live site for at most 10 minutes. If it ends with a warning, open `https://intercoop.delovski.net/version.txt`; if the version is old, read `intercoop-deploy/deploy.log` on the host.
 
 The job on the host never writes `assets/currency.json` or a PHP file, and deletes nothing from the site. `assets/.htaccess` is installed; it keeps the rate-limit counters private.
 

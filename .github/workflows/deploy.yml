@@ -57,14 +57,18 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Site $VERSION" --notes "Built from $GITHUB_SHA."
 
+      # The host installs on its own. This only reports: it may not let GitHub's servers in.
       - name: Wait for the host to install it
+        timeout-minutes: 10
         run: |
-          for i in $(seq 60); do
-            if [ "$(curl -fsS "$SITE_URL/version.txt?check=$i" || true)" = "$VERSION" ]; then
-              curl -fsS "$SITE_URL/assets/currency.json?check=$i" | sed '1s/^\xEF\xBB\xBF//' | jq -e '.values | length == 34'
+          get() { curl -sS -m 20 -A 'intercoop-deploy-check' "$SITE_URL/$1"; }
+          for i in $(seq 14); do
+            got=$(get "version.txt?check=$i" 2>&1 | head -c 100 | tr '\n' ' ') || true
+            echo "check $i: $got"
+            if [ "${got% }" = "$VERSION" ]; then
+              get "assets/currency.json?check=$i" | sed '1s/^\xEF\xBB\xBF//' | jq -e '.values | length == 34'
               exit 0
             fi
-            sleep 15
+            sleep 20
           done
-          echo "The host did not install the release within 15 minutes. Read intercoop-deploy/deploy.log on the host."
-          exit 1
+          echo "::warning::Release published, but the live site did not report $VERSION to GitHub. Open $SITE_URL/version.txt yourself."
