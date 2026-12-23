@@ -1,16 +1,10 @@
 name: Build and deploy
 
-# Every push builds. Only a manual run can touch the host, and it previews by default.
+# Every push builds. Only a manual run publishes a release, which the host fetches itself (.github/deploy/pull.sh).
 on:
   push:
     branches: [new-design]
   workflow_dispatch:
-    inputs:
-      mode:
-        description: preview lists what would change; deploy uploads it
-        type: choice
-        options: [preview, deploy]
-        default: preview
 
 permissions:
   contents: read
@@ -25,6 +19,7 @@ jobs:
           node-version: 24
       - run: yarn install --frozen-lockfile
       - run: yarn test
+      - run: bash .github/deploy/pull.test.sh
       - run: yarn prod
       # The live rates and the server's PHP scripts are owned by the host, never by the repo.
       - run: rm dist/assets/currency.json dist/assets/*.php dist/3rdpartylicenses.txt
@@ -36,54 +31,40 @@ jobs:
           retention-days: 30
 
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/new-design'
     needs: build
     runs-on: ubuntu-latest
-    environment: production
+    permissions:
+      contents: write
     concurrency: deploy-production
     env:
-      HOST: ${{ secrets.DEPLOY_HOST }}
-      PORT: ${{ secrets.DEPLOY_PORT }}
-      USER_NAME: ${{ secrets.DEPLOY_USER }}
-      # Absolute path of the site folder on the host.
-      SITE_DIR: ${{ secrets.DEPLOY_PATH }}
       SITE_URL: https://intercoop.delovski.net
+      VERSION: ${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: site
           path: dist
 
-      - name: Set up SSH
+      - name: Publish the release
         env:
-          KEY: ${{ secrets.DEPLOY_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          : "${HOST:?}" "${PORT:?}" "${USER_NAME:?}" "${SITE_DIR:?}" "${KEY:?}" "${KNOWN_HOSTS:?}"
-          install -m 700 -d ~/.ssh
-          install -m 600 /dev/null ~/.ssh/key
-          printf '%s\n' "$KEY" > ~/.ssh/key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          printf 'Host site\n HostName %s\n Port %s\n User %s\n IdentityFile ~/.ssh/key\n IdentitiesOnly yes\n' \
-            "$HOST" "$PORT" "$USER_NAME" > ~/.ssh/config
-          ssh site "test -f $(printf %q "$SITE_DIR")/index.html"
+          echo "$VERSION" > dist/version.txt
+          tar czf site.tgz -C dist .
+          sha256sum site.tgz > site.sha256
+          gh release create "site-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" site.tgz site.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Site $VERSION" --notes "Built from $GITHUB_SHA."
 
-      - name: Back up the live site
-        if: inputs.mode == 'deploy'
+      - name: Wait for the host to install it
         run: |
-          ssh site "umask 077; mkdir -p ~/site-backups && tar czf ~/site-backups/site-$(date +%Y%m%d-%H%M%S).tar.gz -C $(printf %q "$SITE_DIR") ."
-
-      # No --delete: files that exist only on the host stay there.
-      - name: Upload (${{ inputs.mode }})
-        run: |
-          dry=""
-          [ "${{ inputs.mode }}" = deploy ] || dry="--dry-run"
-          # index.html goes last, so it never names a file that is not there yet.
-          rsync -rlz --checksum --itemize-changes $dry --exclude=/index.html dist/ "site:$(printf %q "$SITE_DIR")/"
-          rsync -rlz --checksum --itemize-changes $dry dist/index.html "site:$(printf %q "$SITE_DIR")/"
-
-      - name: Check the live site
-        if: inputs.mode == 'deploy'
-        run: |
-          curl -fsS "$SITE_URL/index.html?check=$GITHUB_RUN_ID" | cmp - dist/index.html
-          curl -fsS "$SITE_URL/assets/currency.json?check=$GITHUB_RUN_ID" | sed '1s/^\xEF\xBB\xBF//' | jq -e '.values | length == 34'
+          for i in $(seq 60); do
+            if [ "$(curl -fsS "$SITE_URL/version.txt?check=$i" || true)" = "$VERSION" ]; then
+              curl -fsS "$SITE_URL/assets/currency.json?check=$i" | sed '1s/^\xEF\xBB\xBF//' | jq -e '.values | length == 34'
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "The host did not install the release within 15 minutes. Read intercoop-deploy/deploy.log on the host."
+          exit 1

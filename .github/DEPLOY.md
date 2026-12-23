@@ -1,37 +1,27 @@
 # Deployment
 
-The `Build and deploy` workflow builds every push to `new-design`. It reaches the host only when you start it by hand.
+The `Build and deploy` workflow builds every push to `new-design`. It goes live only when you start it by hand: the run publishes a GitHub release, and a cron job on the host fetches and installs it. The host accepts no SSH from outside, and GitHub holds no password for it.
 
 ## One-time setup
 
-1. In the hosting control panel, make sure SSH access is enabled.
-2. On your computer, create a key used only for deploying:
+1. In the hosting File Manager, create the folder `intercoop-deploy` in the home directory, **not** inside the site folder, and upload `.github/deploy/pull.sh` to it.
+2. Under **Cron Jobs**, add this job, every five minutes (`*/5 * * * *`). Leave the other jobs as they are.
 
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/intercoop_deploy -N "" -C github-deploy
+   ```
+   /bin/bash $HOME/intercoop-deploy/pull.sh >> $HOME/intercoop-deploy/deploy.log 2>&1
    ```
 
-3. Import and authorize `intercoop_deploy.pub` under **SSH Access** in the control panel.
-4. In GitHub, open **Settings > Environments**, create `production`, limit its deployment branches to `new-design`, and add these secrets:
+GitHub shows the **Run workflow** button only for workflows on the default branch, which is `new-design`.
 
-   | Secret | Value |
-   |---|---|
-   | `DEPLOY_HOST` | SSH host name |
-   | `DEPLOY_PORT` | SSH port |
-   | `DEPLOY_USER` | hosting user name |
-   | `DEPLOY_PATH` | absolute path of the site folder |
-   | `DEPLOY_KEY` | contents of `~/.ssh/intercoop_deploy` |
-   | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -p <port> <host>`, after checking the fingerprint with the host |
-
-5. GitHub shows the **Run workflow** button only for workflows on the default branch. Set the default branch to `new-design` under **Settings > General**.
+Whoever can publish a release in this repository can change the live site, so the GitHub account needs two-factor login.
 
 ## Deploying
 
-1. **Actions > Build and deploy > Run workflow**, branch `new-design`, mode `preview`.
-2. Read the file list in the `Upload` step. Continue only if every listed change is expected.
-3. Run it again with mode `deploy`.
+**Actions > Build and deploy > Run workflow**, branch `new-design`. The run waits until the live site reports the new version, at most 15 minutes. If it fails there, read `intercoop-deploy/deploy.log` on the host.
 
-`assets/currency.json` and the PHP files are never uploaded. Nothing on the host is deleted. `assets/.htaccess` is uploaded; it keeps the rate-limit counters private.
+The job on the host never writes `assets/currency.json` or a PHP file, and deletes nothing from the site. `assets/.htaccess` is installed; it keeps the rate-limit counters private.
+
+A change to `pull.sh` itself is not installed by a deploy: upload it again by hand. To switch automatic installing off, remove the cron job.
 
 ## PHP files and the editor password
 
@@ -63,4 +53,6 @@ Ten wrong passwords from one address lock the editor for 15 minutes; five messag
 
 ## Rolling back
 
-Each deploy first saves the site folder to `~/site-backups/` on the host. Restoring a whole backup also restores the rates of that moment, so save the current `assets/currency.json` first and put it back afterwards.
+On GitHub, open an older `site-…` release, **Edit**, tick **Set as the latest release**. The host installs it within five minutes. Files added by the newer version stay.
+
+Before each install the host saves the site folder to `intercoop-deploy/backups/` and keeps the last ten. Restoring a whole backup also restores the rates of that moment, so save the current `assets/currency.json` first and put it back afterwards.
