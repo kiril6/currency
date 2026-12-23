@@ -64,7 +64,16 @@ export class UpdateComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    this.fillFormWhenLoaded();
+  }
+
+  // Waits for currency.json: a single fixed delay left the form blank on slow loads.
+  private fillFormWhenLoaded() {
     setTimeout(() => {
+      if (!this.dataService.data) {
+        this.fillFormWhenLoaded();
+        return;
+      }
       this.messageCurrency.eurBuy = this.dataService.data.values[0].buy.toFixed(4);
       this.messageCurrency.eurSell = this.dataService.data.values[0].sell.toFixed(4);
       this.messageCurrency.audBuy = this.dataService.data.values[1].buy.toFixed(4);
@@ -169,7 +178,7 @@ export class UpdateComponent implements OnInit {
       this.messageCurrency.thbStatus = this.dataService.data.values[32].checked;
       this.messageCurrency.zarStatus = this.dataService.data.values[33].checked;
 
-    }, 3300);
+    }, 200);
   }
 
   getValues(dataType1, dataType2, dataType3) {

@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if jq -e '.tool_input.file_path | endswith(\"/src/assets/currency.json\")' >/dev/null; then echo 'currency.json holds the rates. The live file is newer than the repo copy; do not edit it.' >&2; exit 2; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.php) if command -v php >/dev/null; then php -l \"$f\" >&2 || exit 2; else echo 'php is not installed: PHP syntax not checked' >&2; exit 1; fi;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
