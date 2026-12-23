@@ -404,6 +404,18 @@ textarea {
         overflow-wrap: anywhere;
         &:hover { color: var(--sky); }
     }
+    .info-card a.review:not(.facebook) {
+        display: block;
+        margin-top: 20px;
+        padding: 10px 14px;
+        border: 1px solid rgba(255, 255, 255, .45);
+        border-radius: 6px;
+        font-weight: bold;
+        text-align: center;
+        text-decoration: none;
+        .fa { margin-right: 6px; color: var(--orange); }
+        &:hover, &:focus-visible { border-color: #fff; color: var(--navy); background: #fff; }
+    }
     .hours li {
         padding: 6px 10px;
         border-radius: 4px;
