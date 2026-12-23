@@ -74,3 +74,9 @@ h1.title { font-size: 24px !important; }
     .animated.back { background: none !important; color: black; }
     .title { color: black; }
 }
+
+// Narrow phones: all five columns have to fit.
+@media (max-width: 420px) {
+    .table-currency.table { font-size: 13px; }
+    .table-currency.table > * > tr > * { padding-left: 3px; padding-right: 3px; }
+}

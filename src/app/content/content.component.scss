@@ -322,8 +322,9 @@ p.social {
 
 input,
 textarea {
-    &.ng-invalid.ng-touched {
-        background-color: #af4848 !important;
+    &.form-control.ng-invalid.ng-touched {
+        border-color: #b3261e !important;
+        background-color: #fdecea !important;
     }
 }
 
@@ -346,3 +347,12 @@ textarea {
   }
 }
 //end snow
+// One size that keeps the headings of the three contact columns on a line or two.
+#contact .box h2,
+#portfolio h2,
+#about-us h2 {
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    font-size: clamp(28px, 7vw, 36px);
+}

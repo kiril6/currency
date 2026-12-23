@@ -83,3 +83,9 @@
         text-align: center;
     }
 }
+
+@media (max-width: 420px) {
+    .currencyPrint { padding-left: 4px; padding-right: 4px; }
+    .table-currency input[type='text'] { padding-left: 4px; padding-right: 4px; }
+    .table-currency th:last-child, .table-currency td:last-child { width: 34px; }
+}
