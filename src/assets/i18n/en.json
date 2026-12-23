@@ -64,7 +64,6 @@
     "not_saved": "The rates were not saved. Please try again.",
     "weather": {
         "now": "Skopje now",
-        "credit": "Weather data",
         "clear": "clear",
         "partlycloudy": "partly cloudy",
         "cloudy": "cloudy",

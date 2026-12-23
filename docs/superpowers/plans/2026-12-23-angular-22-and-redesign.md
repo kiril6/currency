@@ -86,7 +86,8 @@ These were tried in a scratch project on Angular 22.3.4 and Node 24.19: prerende
 ## Global Constraints
 
 - **The logo is used as it is.** Header and footer show the whole `src/assets/img/logo2.png` with its white ground, only scaled in proportion. Never crop, redraw, recolour or retype it. Beside it in the header stands the lettering of today's site (`.logo-text`), unchanged.
-- **The base is `new-design` at commit `c8fe25b`.** The redesign changes how the site looks, not what it says. Everything that commit shows stays: today's rates with their date, the calculator, the print button, the note on amounts over 500 EUR, the services with the ten currencies, About us, the photos, the contact form, the address, the map as a link (decision 8), phone, email, Facebook, the opening hours, both languages and the credit to delovski.net. What it does not show stays out: MoneyGram, DKK, NOK, SEK, HRK and BGN.
+- **The base is `new-design` at commit `c8fe25b`.** The redesign changes how the site looks, not what it says. Everything that commit shows stays: today's rates with their date, the calculator, the print button, the note on amounts over 500 EUR, the services with the ten currencies, About us, the photos, the contact form, the address, the map as a link (decision 8), phone, email, Facebook, the opening hours, both languages and, in the footer, the image `src/assets/img/designedBy.png` with its link to delovski.net. What it does not show stays out: MoneyGram, DKK, NOK, SEK, HRK and BGN.
+- **The footer stays quiet.** The address has the size of normal text, and there is no line with photo or weather credits. The weather line itself names MET Norway. If the Stone Bridge photo of mock B is used, its credit (aiva., CC BY 2.0) goes on a credits page that the weather line links to.
 - **Today's rates are in the first screen,** beside or under the headline, with every currency visible without scrolling at 390, 768, 1024 and 1440 pixels. The owner chose this.
 - **The language switch is a flag,** as today: `mk.png` while the page is in English, `en.png` while it is in Macedonian, 44 by 44 pixels to tap, with a text label for screen readers.
 - Node: `^22.22.3 || ^24.15.0 || >=26` (Angular CLI 22). CI uses Node 24.
@@ -99,7 +100,7 @@ These were tried in a scratch project on Angular 22.3.4 and Node 24.19: prerende
 - Office time is `Europe/Skopje`, whatever the visitor's clock says.
 - Texts may be shortened, but add no claim that `c8fe25b` does not make.
 - Budget: at most 110 kB of JavaScript over the network for the first page, and 300 kB for the page with its first photo.
-- Every task ends with `yarn lint`, `yarn test --no-watch` and `yarn build` passing, and one commit. Pushing needs the owner's yes.
+- Every task ends with `yarn lint`, `yarn test --no-watch` and `yarn build` passing, and one commit. Nothing is pushed before the owner has chosen a design and the implementation is done. Then push to `new-design-2027` with the GitHub account `kiril6`.
 
 ## Review Focus
 
@@ -111,9 +112,9 @@ These were tried in a scratch project on Angular 22.3.4 and Node 24.19: prerende
 
 ---
 
-## Before the upgrade: release what is already fixed
+## Release of the Angular 7 fixes, if the owner wants them live earlier
 
-This comes first and does not wait for the redesign. Follow `.github/DEPLOY.md`.
+The owner decided on 23 December 2026 that nothing is pushed before the design is chosen and implemented. So this part waits, and Task 10 releases everything together. Use these steps only if the owner changes that. Follow `.github/DEPLOY.md`.
 
 - [ ] **Step 1:** Owner reviews the Macedonian texts added on this branch in `src/assets/i18n/mk.json`.
 - [ ] **Step 2:** Owner decides whether `HRK` and `BGN` leave `currency.json` on the host. The check in `deploy.yml` expects 34 currencies, so change that number with it.
@@ -256,7 +257,7 @@ The old components stay in git history. Read them there (`git show HEAD~1:src/ap
 
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3:** Implement the functions and components, then `Home` after the chosen mock. Check it against the content list in Global Constraints. The five states of `RatesService` each have their own text. Snow from 15 December to 14 January is ported as it is, and stays off under `prefers-reduced-motion`.
-- [ ] **Step 4:** Create the photos from the originals in `src/assets/img/` as AVIF and WebP in 480, 800, 1400 and 2200 pixels, shown with `NgOptimizedImage`. The first photo has `priority`. Only photos the page shows go into `public/img/`. Credits for photos that are not Intercoop's own stay in the footer.
+- [ ] **Step 4:** Create the photos from the originals in `src/assets/img/` as AVIF and WebP in 480, 800, 1400 and 2200 pixels, shown with `NgOptimizedImage`. The first photo has `priority`. Only photos the page shows go into `public/img/`. No photo credits in the footer (see Global Constraints).
 - [ ] **Step 5:** Printing the public page shows the logo, the date, the rates, the address, the phone and the hours, as today.
 - [ ] **Step 6:** Run `yarn test --no-watch && yarn build`, then compare with the mock at 390, 768, 1024 and 1440 pixels. Expected: no sideways scrolling at 320 pixels.
 - [ ] **Step 7:** Commit: `Rebuild the public page in the new design`
