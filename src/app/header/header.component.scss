@@ -20,11 +20,15 @@
   }
 }
 
-// Keeps Facebook and the flag apart from the section links on a wide screen.
-.spacer a, .spacer:hover a {
-  background: white !important;
-  border-bottom: 0 !important;
-  cursor: default;
+// The logo and the last item sit 30px from the edges, in line with the page's text.
+.navbar-default .navbar-brand { margin-left: 30px; }
+
+@media (min-width: 1200px) {
+  // Facebook and the flag keep to the right edge.
+  .navbar-nav { display: flex; float: none; }
+  .navbar-default .navbar-nav > li.aside { margin-left: auto; }
+  .navbar-default .navbar-collapse { padding-right: 0; }
+  .navbar-nav .flag { padding-right: 30px; }
 }
 
 .navbar-default .navbar-nav > li > a { padding-left: 18px; padding-right: 18px; }
@@ -56,8 +60,8 @@
         display: block;
     }
     .navbar-collapse {
-        border-top: 1px solid transparent;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        border-top: 1px solid #e6e9ef;
+        box-shadow: none;
     }
     .navbar-collapse.collapse {
         display: block!important;
@@ -67,18 +71,43 @@
     }
     .navbar-nav {
         float: none!important;
-        margin: 7.5px -15px;
+        margin: 0 -15px;
+        padding: 6px 0 8px;
     }
-    .navbar-nav>li {
+    // Full-width rows: icon, then name. The open section has an orange edge.
+    .navbar-default .navbar-nav > li {
         float: none;
+        margin: 0;
     }
-    .spacer { display: none; }
-    .flag { padding: 0; }
-    .navbar-default .navbar-nav>li>a { font-size: 16px; }
-    .navbar-nav>li>a {
-        padding-top: 10px;
-        padding-bottom: 10px;
-        height: 40px;
-        text-align: center;
+    .navbar-default .navbar-nav > li > a,
+    .flag {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 30px;
+        border: 0;
+        border-left: 4px solid transparent;
+        font-size: 16px;
+        color: var(--ink);
+        i { width: 26px; color: var(--blue); text-align: center; margin-right: 8px; }
+        img { width: 26px; margin-right: 8px; }
     }
+    .navbar-default .navbar-nav > li.active > a,
+    .navbar-default .navbar-nav > li.active > a:hover,
+    .navbar-default .navbar-nav > li.active > a:focus,
+    .navbar-default .navbar-nav > li > a:hover,
+    .navbar-default .navbar-nav > li > a:focus {
+        background: #e3eaf4;
+        border-bottom: 0;
+        border-left-color: var(--orange);
+        color: var(--navy);
+        font-weight: bold;
+    }
+    .navbar-default .navbar-nav > li.aside { border-top: 1px solid #e6e9ef; }
+}
+
+.menu-text { display: none; }
+
+@media (max-width: 1199px) {
+    .menu-text { display: inline; }
 }

@@ -17,7 +17,7 @@
         <ul class="nav navbar-nav">
           <li [class.active]="section() === 'main-slider'">
             <a (click)="goTo($event, 'main-slider')" href="#main-slider" aria-label="Home">
-              <i class="fa fa-home" aria-hidden="true"></i>
+              <i class="fa fa-home" aria-hidden="true"></i><span class="menu-text">&nbsp;{{ 'home' | translate }}</span>
             </a>
           </li>
           @for (link of links; track link.id) {
@@ -27,21 +27,19 @@
               </a>
             </li>
           }
-          <li class="spacer" aria-hidden="true"><a>&nbsp;</a></li>
-          <li class="spacer" aria-hidden="true"><a>&nbsp;</a></li>
-          <li>
+          <li class="aside">
             <a href="https://www.facebook.com/IntercoopExchangeOffice/" aria-label="Facebook" class="facebook">
-              <i class="fa fa-facebook" aria-hidden="true"></i>
+              <i class="fa fa-facebook" aria-hidden="true"></i><span class="menu-text">&nbsp;Facebook</span>
             </a>
           </li>
           <li>
             @if (language() === 'en') {
               <button type="button" class="flag" (click)="switchLanguage('mk')" title="Македонски">
-                <img src="assets/img/mk.png" width="34" alt="Македонски">
+                <img src="assets/img/mk.png" width="34" alt=""><span class="menu-text">Македонски</span>
               </button>
             } @else {
               <button type="button" class="flag" (click)="switchLanguage('en')" title="English">
-                <img src="assets/img/en.png" width="34" alt="English">
+                <img src="assets/img/en.png" width="34" alt=""><span class="menu-text">English</span>
               </button>
             }
           </li>

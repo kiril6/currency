@@ -347,11 +347,19 @@ textarea {
         display: flex;
         flex-wrap: wrap;
     }
+    // A navy band out to the edges of the box.
     #contact .map-column {
         order: 1;
-        margin-top: 30px;
-        text-align: center;
-        iframe { display: block; margin-bottom: 16px; border-radius: 8px !important; }
+        flex: 0 0 calc(100% + 30px);
+        width: auto;
+        margin: 20px -15px -50px;
+        padding: 30px 30px 40px;
+        border-radius: 0 0 5px 5px;
+        background: var(--navy);
+        color: #fff;
+        h3 { color: #fff; font-size: 30px; }
+        h3 .fa { color: var(--sky); }
+        iframe { display: block; margin: 16px 0; }
     }
     #contact h3 {
         margin: 0 0 16px;
