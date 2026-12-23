@@ -27,7 +27,9 @@
                 }
               </select>
             </div>
-            <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+            <button type="button" class="swap" (click)="swapCurrencies()" [attr.aria-label]="'swap' | translate" [title]="'swap' | translate">
+              <i class="fa fa-exchange" aria-hidden="true"></i>
+            </button>
             <div>
               <label for="currencyTo">{{'into_currency' | translate}}</label>
               <select [ngModel]="currencyTo()" (ngModelChange)="currencyTo.set($event)" class="form-control" id="currencyTo" name="currencyTo">

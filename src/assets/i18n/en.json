@@ -43,6 +43,7 @@
     "sunday": "Sun Closed",
     "modal_body" : "The form has not been sent, please try again.", 
     "close" : "Close",
+    "swap": "Swap currencies",
     "title_calculator" : "CURRENCY CALCULATOR",
     "enter_amount" : "Enter amount",
     "from_currency" : "From currency",

@@ -25,8 +25,8 @@ export class AppComponent {
   protected readonly result = computed(() => {
     const value = convert(this.rates(), this.amount(), this.currencyFrom(), this.currencyTo());
     return value === null ? null : {
-      given: `${this.amount()} ${this.currencyFrom()}`,
-      received: `${value.toFixed(2)} ${this.currencyTo()}`
+      given: `${this.amount()!.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${this.currencyFrom()}`,
+      received: `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${this.currencyTo()}`
     };
   });
 
@@ -62,6 +62,12 @@ export class AppComponent {
 
   resetPosition() {
     this.offset.set({ x: 0, y: 0 });
+  }
+
+  swapCurrencies() {
+    const from = this.currencyFrom();
+    this.currencyFrom.set(this.currencyTo());
+    this.currencyTo.set(from);
   }
 
   refreshCalc() {

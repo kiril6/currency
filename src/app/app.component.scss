@@ -93,9 +93,20 @@ button.btn {
       flex: 1;
     }
 
-    > .fa {
-      padding: 0 10px 14px;
+    .swap {
+      flex: none;
+      width: 42px;
+      height: 42px;
+      margin: 0 6px;
+      border: 1px solid #ccd3df;
+      border-radius: 50%;
+      background: #fff;
       color: var(--orange);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--page);
+      }
     }
   }
 
@@ -180,8 +191,9 @@ button.btn {
     .currencies-pair {
       margin-top: 6px;
 
-      > .fa {
-        padding-bottom: 9px;
+      .swap {
+        width: 32px;
+        height: 32px;
       }
     }
 
