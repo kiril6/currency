@@ -341,7 +341,9 @@ textarea {
 // Screen only: the printed sheet keeps the plain order and no cards.
 @media screen {
     // Tinted, so the section stands apart from the white ones above it.
-    #contact .box { background: #e3eaf4; }
+    // One spacing step, 30px, around and between everything in it.
+    #contact .box { background: #e3eaf4; padding: 40px 30px 30px; }
+    #contact .box h2 { margin: 0 0 30px; padding: 0; }
 
     #contact .box > .row {
         display: flex;
@@ -352,14 +354,16 @@ textarea {
         order: 1;
         flex: 0 0 calc(100% + 30px);
         width: auto;
-        margin: 20px -15px -50px;
-        padding: 30px 30px 40px;
+        margin: 0 -15px -30px;
+        padding: 30px;
+        text-align: center;
         border-radius: 0 0 5px 5px;
         background: var(--navy);
         color: #fff;
         h3 { color: #fff; font-size: 30px; }
         h3 .fa { color: var(--sky); }
-        iframe { display: block; margin: 16px 0; }
+        iframe { display: block; margin: 20px 0; }
+        br:last-child { display: none; }
     }
     #contact h3 {
         margin: 0 0 16px;
@@ -371,12 +375,12 @@ textarea {
     #contact h2 { color: var(--navy); }
 
     .info-column,
-    .info-column + div { display: flex; margin-bottom: 20px; }
+    .info-column + div { display: flex; margin-bottom: 30px; }
 
     .info-card,
     .form-card {
         width: 100%;
-        padding: 26px 24px;
+        padding: 30px;
         border: 1px solid #e1e6ee;
         border-top: 4px solid var(--orange);
         border-radius: 8px;
@@ -414,4 +418,23 @@ textarea {
     margin: 0 0 16px;
     padding: 0;
     list-style: none;
+}
+
+@media screen {
+    .info-card p.social {
+        display: inline-block;
+        margin: 0 12px 0 0;
+        a { margin: 0; }
+    }
+    .info-card .fb-like { vertical-align: middle; }
+}
+
+// The sections above share Find Us's spacing: 40px inside, 30px under a heading.
+@media screen {
+    #services .box.first { padding: 40px 30px 10px; }
+    #services .row > div { margin-bottom: 30px; }
+    #portfolio .box,
+    #about-us .box { padding: 40px 30px; }
+    #portfolio h2,
+    #about-us h2 { margin: 0 0 30px; padding: 0; }
 }
