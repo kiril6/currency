@@ -7,45 +7,54 @@
         (lostpointercapture)="endDrag()">
         <button type="button" class="close" (click)="closeModal()" [attr.aria-label]="'close' | translate">&times;</button>
         <h5 class="modal-title" id="calculatorTitle">
-          <i class="fa fa-calculator" aria-hidden="true"></i>&nbsp; <b>{{"title_calculator" | translate}}</b>
+          <i class="fa fa-calculator" aria-hidden="true"></i>{{"title_calculator" | translate}}
         </h5>
       </div>
       <div class="modal-body">
         <form id="form_calculator">
-          <div class="row">
-            <div class="col-xs-9">
-              <input [ngModel]="amount()" (ngModelChange)="amount.set($event)" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" id="amount" name="amount"
-                placeholder="{{'enter_amount' | translate}}" [attr.aria-label]="'enter_amount' | translate" class="form-control input-sm" />
+          <label for="amount">{{'enter_amount' | translate}}</label>
+          <input [ngModel]="amount()" (ngModelChange)="amount.set($event)" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" id="amount" name="amount"
+            placeholder="0.00" class="form-control" />
+
+          <div class="currencies-pair">
+            <div>
+              <label for="currencyFrom">{{'from_currency' | translate}}</label>
+              <select [ngModel]="currencyFrom()" (ngModelChange)="currencyFrom.set($event)" class="form-control" id="currencyFrom" name="currencyFrom">
+                <option value="" disabled>&mdash;</option>
+                <option [disabled]="currencyTo() === 'MKD'" value="MKD">MKD</option>
+                @for (rate of rates(); track rate.currency) {
+                  <option [disabled]="currencyTo() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+                }
+              </select>
             </div>
-            <div class="col-xs-3" style="padding-top: 4px; text-align: right">
-              <button (click)="refreshCalc()" type="button" class="btn btn-primary btn-sm hvr-icon-spin" [attr.aria-label]="'clear' | translate">
-                <span class="fa fa-refresh hvr-icon"></span>
-              </button>
+            <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+            <div>
+              <label for="currencyTo">{{'into_currency' | translate}}</label>
+              <select [ngModel]="currencyTo()" (ngModelChange)="currencyTo.set($event)" class="form-control" id="currencyTo" name="currencyTo">
+                <option value="" disabled>&mdash;</option>
+                <option [disabled]="currencyFrom() === 'MKD'" value="MKD">MKD</option>
+                @for (rate of rates(); track rate.currency) {
+                  <option [disabled]="currencyFrom() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
+                }
+              </select>
             </div>
           </div>
-
-          <select [ngModel]="currencyFrom()" (ngModelChange)="currencyFrom.set($event)" [attr.aria-label]="'from_currency' | translate" class="form-control input-sm" id="currencyFrom" name="currencyFrom">
-            <option value="" disabled>{{"from_currency" | translate}}</option>
-            <option [disabled]="currencyTo() === 'MKD'" value="MKD">MKD</option>
-            @for (rate of rates(); track rate.currency) {
-              <option [disabled]="currencyTo() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
-            }
-          </select>
-          <select [ngModel]="currencyTo()" (ngModelChange)="currencyTo.set($event)" [attr.aria-label]="'into_currency' | translate" class="form-control input-sm" id="currencyTo" name="currencyTo">
-            <option value="" disabled>{{"into_currency" | translate}}</option>
-            <option [disabled]="currencyFrom() === 'MKD'" value="MKD">MKD</option>
-            @for (rate of rates(); track rate.currency) {
-              <option [disabled]="currencyFrom() === rate.currency" [value]="rate.currency">{{rate.currency}}</option>
-            }
-          </select>
         </form>
+
+        <div class="result" aria-live="polite" [class.empty]="!result()">
+          @if (result(); as result) {
+            <small>{{result.given}} =</small>
+            <b>{{result.received}}</b>
+          } @else {
+            <b>&mdash;</b>
+          }
+        </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-sm" (click)="closeModal()">{{"close" | translate}}</button>
-        <div class="pull-left">
-          &nbsp;
-          <b class="result" aria-live="polite">{{result()}}</b>
-        </div>
+        <button type="button" class="btn btn-link" (click)="refreshCalc()">
+          <i class="fa fa-refresh" aria-hidden="true"></i> {{"clear" | translate}}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="closeModal()">{{"close" | translate}}</button>
       </div>
     </div>
 

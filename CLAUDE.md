@@ -31,7 +31,7 @@ yarn test             # Vitest
 
 **Routing and layout.** Hash routing with `/update` (editor) and `/shalter` (counter display). A screen in the office window shows `/#/shalter` to customers, so that address must keep working. The routes have no components: `ContentComponent` reads the URL and picks the list, the editor (loaded only when opened) or the counter display, and hides the other sections on the two special addresses. Header links scroll to sections and leave the address alone.
 
-**Modal.** The single modal `#myModal` lives in `app.component.html` (the calculator). Other components open it by adding CSS classes through `document.getElementById`.
+**Modal.** The single modal `#myModal` lives in `app.component.html` (the calculator, draggable by its title bar). `currency-list` opens it by adding CSS classes through `document.getElementById`.
 
 **Language.** Strings are in `src/assets/i18n/{en,mk}.json`; add keys to both. The two files are built into the bundle. `HeaderComponent` picks the language from the `language` cookie, otherwise from the browser language.
 

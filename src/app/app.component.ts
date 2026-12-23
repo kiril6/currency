@@ -24,7 +24,10 @@ export class AppComponent {
   protected readonly rates = computed(() => this.dataService.data()?.values.filter(rate => rate.checked) ?? []);
   protected readonly result = computed(() => {
     const value = convert(this.rates(), this.amount(), this.currencyFrom(), this.currencyTo());
-    return value === null ? '' : `${this.amount()} ${this.currencyFrom()} = ${value.toFixed(2)} ${this.currencyTo()}`;
+    return value === null ? null : {
+      given: `${this.amount()} ${this.currencyFrom()}`,
+      received: `${value.toFixed(2)} ${this.currencyTo()}`
+    };
   });
 
   protected readonly offset = signal({ x: 0, y: 0 });

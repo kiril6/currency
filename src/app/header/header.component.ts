@@ -53,7 +53,10 @@ export class HeaderComponent {
       const element = document.getElementById(id);
       return element && element.getBoundingClientRect().top <= 140;
     });
-    this.section.set(passed.pop() ?? 'main-slider');
+    // On a tall screen the page ends before the last section gets to the top.
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const last = this.links[this.links.length - 1].id;
+    this.section.set(atEnd && document.getElementById(last) ? last : passed.pop() ?? 'main-slider');
   }
 
   private useLanguage(language: string) {
