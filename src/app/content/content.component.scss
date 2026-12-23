@@ -354,3 +354,15 @@ textarea {
 #about-us h2 {
     color: var(--navy);
 }
+
+// On screen the map takes a row of its own: Google shows the office card only on a wide map.
+// The order in the page stays, because the printed sheet depends on it.
+@media screen {
+    #contact .box > .row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    #contact .map-column {
+        order: 1;
+    }
+}
