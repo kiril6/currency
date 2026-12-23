@@ -35,6 +35,8 @@ button.btn {
 //modal calculator
 .calculator {
   user-select: none;
+  // The box starts below the top of the screen; without this a window dragged up is cut off.
+  overflow: visible;
   .modal-dialog {
 
     @media screen and (min-width: 992px) and (max-width: 1999px) {
@@ -50,6 +52,8 @@ button.btn {
   .modal-content {
     background-color: rgba(256, 256, 256, 0.9);
     .modal-header {
+      cursor: move;
+      touch-action: none;
       color: white!important;
       background-color: var(--navy)!important;
     }

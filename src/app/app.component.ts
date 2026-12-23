@@ -12,7 +12,8 @@ import { DataService } from './services/data.service';
   selector: 'app-root',
   imports: [FormsModule, TranslatePipe, HeaderComponent, ContentComponent, FooterComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
+  host: { '(window:resize)': 'resetPosition()' }
 })
 export class AppComponent {
   private readonly dataService = inject(DataService);
@@ -26,6 +27,40 @@ export class AppComponent {
     return value === null ? '' : `${this.amount()} ${this.currencyFrom()} = ${value.toFixed(2)} ${this.currencyTo()}`;
   });
 
+  protected readonly offset = signal({ x: 0, y: 0 });
+  private drag: { pointer: PointerEvent; from: { x: number; y: number }; header: DOMRect } | null = null;
+
+  startDrag(event: PointerEvent) {
+    if (event.button !== 0 || (event.target as Element).closest('button')) {
+      return;
+    }
+    const header = event.currentTarget as HTMLElement;
+    header.setPointerCapture(event.pointerId);
+    this.drag = { pointer: event, from: this.offset(), header: header.getBoundingClientRect() };
+  }
+
+  moveDrag(event: PointerEvent) {
+    if (!this.drag) {
+      return;
+    }
+    const { pointer, from, header } = this.drag;
+    // The title bar stays on screen and below the site header, so it can always be grabbed again.
+    const top = document.getElementById('header')?.getBoundingClientRect().bottom ?? 0;
+    const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+    this.offset.set({
+      x: from.x + clamp(event.clientX - pointer.clientX, -header.left, document.documentElement.clientWidth - header.right),
+      y: from.y + clamp(event.clientY - pointer.clientY, top - header.top, document.documentElement.clientHeight - header.bottom)
+    });
+  }
+
+  endDrag() {
+    this.drag = null;
+  }
+
+  resetPosition() {
+    this.offset.set({ x: 0, y: 0 });
+  }
+
   refreshCalc() {
     this.amount.set(null);
     this.currencyFrom.set('');
@@ -34,5 +69,6 @@ export class AppComponent {
 
   closeModal() {
     document.getElementById('myModal')!.classList.remove('showB', 'calculator');
+    this.resetPosition();
   }
 }
